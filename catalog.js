@@ -60,7 +60,7 @@ async function choose(card,lang,token){
   selected={id:d.id,language:lang,name:d.name,setId:d.set.id,setName:d.set.name,number,rarity:d.rarity||null};
   $("name").value=d.name;$("set").value=d.set.name+" · "+number;
   const details=$("cardDetails");details.replaceChildren(el("strong",d.name),el("p",d.set.name+" · "+number+" · Rareza: "+(d.rarity||"No disponible")));
-  let src=imgURL(d.image||card.image);if(src){const img=el("img");img.src=src;img.alt="Referencia de catálogo";img.loading="lazy";img.className="reference-card";img.onerror=()=>img.remove();details.append(img)}
+  let src=imgURL(d.image||card.image);selected.referenceURL=src||null;if(src){const img=el("img");img.src=src;img.alt="Referencia de catálogo";img.loading="lazy";img.className="reference-card";img.onerror=()=>img.remove();details.append(img)}
   const variants=$("variant");variants.replaceChildren(new Option("Sin confirmar",""));
   for(const v of variantOptions(d))variants.append(new Option(v.label,v.id));
   $("catalogResults").replaceChildren();status("Ficha seleccionada. Confirma que coincide con tu carta y elige la variante si la conoces.");
@@ -127,5 +127,6 @@ window.pregradeResolveVariant=async function(item){
  const d=await getJSON(api+item.language+"/cards/"+encodeURIComponent(item.id));
  return variantOptions(d).find(v=>v.id===item.variant)?.label||null;
 };
+window.pregradeReferenceURL=()=>selected?.referenceURL||null;
 window.pregradeCatalogReset=()=>{clearResults();$("ocrText").textContent="";status("Nueva foto: confirma nuevamente la identidad.")};
 })();
