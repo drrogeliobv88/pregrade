@@ -29,3 +29,9 @@ No autentica cartas ni predice una nota PSA todavía. No hay garantía ni afilia
 Recopilar con consentimiento pares de imágenes previas y resultados reales de PSA. Separar entrenamiento y evaluación por carta física; medir error y cobertura de intervalos en conjunto independiente. No ofrecer garantía comercial hasta validar cobertura, costes y condiciones legales.
 
 Las imágenes se procesan en el dispositivo; el historial local guarda mediciones y observaciones, no fotografías. La exportación contiene datos ingresados por el usuario. No subir datos personales ni fotografías de clientes a este repositorio público.
+
+## Corrección 0.3.1
+- Detección de contorno con seis umbrales de contraste y consenso geométrico entre candidatos.
+- Pruebas sintéticas: borde plateado sobre fondo oscuro, distractores de contraste bajo y rechazo de imagen vacía.
+- Las cartas full art pueden no tener marco interior medible. Se mantiene el ajuste manual y OCR tras rectificar el contorno. No interpretar ausencia de medición como daño o calificación.
+- Pendiente de prueba con archivo fotográfico original y navegador móvil.
