@@ -67,3 +67,39 @@ La aplicación principal incorpora implementaciones propias en JavaScript, inspi
 - Pruebas unitarias: coincidencia de gradientes con traslación sintética de 2 y 4 px y campo uniforme (enfoque cero), sintaxis de los scripts e integración textual del HTML. No se ha verificado inferencia ONNX real, acceso a imágenes TCGdex desde navegador ni validación contra fotos reales. Las métricas y los umbrales son experimentales.
 
 Los módulos Python completos de Viridian/GemCheck, OCR de cápsulas, embeddings globales de CollectorVision y modelos de gradeo no se importaron: requieren dependencias/recursos, permisos o validación que aún no están disponibles. La página sigue siendo estática y el detector clásico y la corrección manual permanecen disponibles.
+
+
+## Versión 0.6.0 — admisión fotográfica y datos de validación
+
+La aplicación principal exige confirmar el tipo de fotografía antes de habilitar la medición. El filtro inicial (photo-gate.js) busca componentes de tamaño y proporción de carta en tres máscaras de luminancia, y una franja roja compatible con etiqueta de cápsula. Es una heurística, no un clasificador neuronal. Puede equivocarse; la sugerencia es editable y todos los tipos requieren confirmación. Si el detector clásico detecta varias cartas, vuelve a bloquear la medición. No identifica automáticamente fundas, manos, capturas o cápsulas sin etiqueta visible.
+
+| Tipo confirmado | Ruta |
+|---|---|
+| Una carta sin funda | Centrado; inspección ampliada. Evaluación manual global solo tras confirmar ambos lados sin funda. |
+| Una carta con funda | Centrado limitado, sin evaluación de condición. |
+| Varias cartas | Bloqueada; cargar una carta por imagen. |
+| Carta encapsulada | Registro separado de etiqueta, certificadora, nota y certificado transcritos; sin validación de autenticidad. |
+| Captura o referencia | Identificación manual por catálogo; sin pregradeo físico. |
+| Inválida o sin clasificar | Bloqueada. |
+
+### Regresión de siete imágenes privadas
+Prueba local Node.js de las funciones de filtro, con RGBA reducido a un máximo de 360 px mediante Pillow. No es prueba integral de navegador ni de Cornelius. Las imágenes no están en el repositorio.
+- Raikou ex 136/103 con funda: sin sugerencia fiable.
+- Alcremie + Articuno: múltiples cartas (2 de 3 máscaras).
+- Umbreon VMAX japonés con protector: sin sugerencia fiable.
+- Charizard encapsulado: posible cápsula (franja roja).
+- Pikachu encapsulado, etiqueta recortada: sin sugerencia fiable.
+- Raikou ex 033/103 sin funda: sin sugerencia fiable.
+- Maushold, captura de referencia: sin sugerencia fiable.
+
+Las cinco imágenes indeterminadas requieren selección manual. Esta prueba no demuestra generalización. Pruebas de política: todos los tipos bloqueados no permiten medir, carta con funda permite centrado pero no condición, carta sin funda permite ambos según reglas de interfaz. Sintaxis de JS comprobada.
+
+### Datos y siguientes fases
+Se conserva la clave original del historial. Registro de cápsulas separado, sin fotos. Exportación JSON con etiquetas de las fotos actualmente cargadas, propuestas de esquinas normalizadas y su procedencia, mediciones, historial y cápsulas. No incluye imágenes, no certifica notas ni convierte esquinas automáticas en verdad de referencia. Guardar fotos originales de manera privada por separado.
+1. Ampliar el clasificador de escena con datos etiquetados independientes y pruebas negativas.
+2. Validar contornos neuronales y centrado; añadir recorte explícito de cartas múltiples y mejora de orientación.
+3. OCR local de etiquetas de cápsulas y confirmación de campos; consulta externa de certificado por el usuario.
+4. Dataset persistente con consentimiento, fotos antes del gradeo, etiquetas humanas y resultados oficiales verificados.
+5. Entrenar/calibrar predicción PSA con separación por carta, sin garantía hasta validación suficiente.
+
+No se ha comprobado la integración completa en navegador ni la inferencia neuronal. El filtro no autentica ni predice PSA.
