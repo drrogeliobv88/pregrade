@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PreGrade AI | 0.3</title>
+<html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PreGrade AI | 0.3.1</title>
 <style>
 :root{color-scheme:dark;--bg:#10151d;--panel:#1a2431;--line:#354457;--accent:#68d9b5;--muted:#aebed0}*{box-sizing:border-box}body{font:16px system-ui,sans-serif;background:var(--bg);color:#edf4fa;margin:0}main{max-width:1020px;margin:auto;padding:20px}h1{margin:0;color:var(--accent)}h2{font-size:1.15rem}p{line-height:1.5}small,.muted{color:var(--muted)}section{background:var(--panel);border:1px solid var(--line);padding:16px;border-radius:14px;margin:14px 0}label{display:block;margin:10px 0 5px}input,select,textarea,button{font:inherit;border-radius:8px;padding:10px;border:1px solid var(--line);background:#101923;color:inherit;max-width:100%}input:not([type=file]),textarea,select{width:100%}button{cursor:pointer;background:#25384a;margin:5px 4px 5px 0}button.primary{background:var(--accent);color:#0b2520;font-weight:700}button:disabled{opacity:.45;cursor:default}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}canvas{display:block;width:100%;height:auto;max-height:65vh;object-fit:contain;background:#0b1118;touch-action:manipulation;border:1px solid var(--line)}.results{font-size:1.15rem;font-weight:700;color:var(--accent)}.status{min-height:48px}.record{border-top:1px solid var(--line);padding:12px 0;overflow-wrap:anywhere}header{margin-bottom:18px}.notice{border-left:3px solid #e9bd68;padding-left:12px}a{color:var(--accent)}.catalog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}.catalog-card{display:flex;align-items:center;flex-direction:column;gap:5px;text-align:center;overflow-wrap:anywhere;margin:0;padding:8px}.catalog-card img{width:100%;max-width:115px;aspect-ratio:5/7;object-fit:contain}.reference-card{max-width:150px;width:100%;height:auto}.catalog-card small{font-size:12px}#ocrText{overflow-wrap:anywhere}#cardDetails p{margin:6px 0}
-</style></head><body><main><header><h1>PreGrade AI</h1><p class="muted">Laboratorio de pregradeo · Pokémon TCG · v0.3</p><p class="notice">Prototipo de medición asistida. No autentica ni predice una calificación PSA. Sin garantía comercial ni afiliación con PSA.</p></header>
+</style></head><body><main><header><h1>PreGrade AI</h1><p class="muted">Laboratorio de pregradeo · Pokémon TCG · v0.3.1</p><p class="notice">Prototipo de medición asistida. No autentica ni predice una calificación PSA. Sin garantía comercial ni afiliación con PSA.</p></header>
 <section><h2>1 · Identificar carta</h2><p>Busca en TCGdex por nombre o número, o carga el anverso en el paso 2 para leer el texto de la carta. Confirma la ficha exacta comparando la imagen de referencia.</p><div class="grid"><div><label for="catalogLanguage">Idioma de la carta</label><select id="catalogLanguage"><option value="en">Inglés</option><option value="es">Español (España)</option><option value="es-mx">Español (Latinoamérica)</option></select></div><div><label for="catalogQuery">Nombre para buscar</label><input id="catalogQuery" placeholder="Ej. Charizard ex"></div><div><label for="catalogNumber">Número para buscar (opcional)</label><input id="catalogNumber" placeholder="Ej. 199/165"></div></div><button type="button" class="primary" id="searchCard">Buscar en catálogo</button><button type="button" id="ocrCard">Leer foto del anverso</button><p class="muted">La búsqueda utiliza Internet. El OCR descarga Tesseract.js y datos de idioma de terceros y procesa la foto en el navegador. No se envía la foto al catálogo.</p><p id="catalogStatus" role="status"></p><p id="ocrText" class="muted"></p><div id="catalogResults" class="catalog-grid"></div><div id="cardDetails"></div><label for="variant">Variante física (confirmación manual)</label><select id="variant"><option value="">Sin confirmar</option></select><h3>Datos finales de la carta</h3><div class="grid"><div><label for="name">Nombre</label><input id="name" placeholder="Ej. Charizard ex"></div><div><label for="set">Edición y número</label><input id="set" placeholder="Ej. 151 · 199/165"></div></div></section>
-<section><h2>2 · Medición del centrado</h2><p>Fotografía cada lado sobre fondo mate, sin funda ni reflejos, con las cuatro esquinas visibles. La detección automática intenta localizar la carta y su marco. Revisa las líneas antes de confirmar. Si falla, marca las esquinas exteriores y los límites interiores manualmente. Utiliza fondo uniforme que contraste con la carta; si no hay marco identificable, omite la medición.</p><div class="grid" id="sides"></div></section>
+<section><h2>2 · Medición del centrado</h2><p>Fotografía cada lado sobre fondo mate, sin funda ni reflejos, con las cuatro esquinas visibles. La detección automática intenta localizar la carta y su marco. Revisa las líneas antes de confirmar. Si falla, marca las esquinas exteriores y los límites interiores manualmente. Utiliza fondo mate que contraste con la carta, preferentemente negro para bordes plateados. Evita capturas de pantalla, fundas y otras cartas. Si no hay marco identificable, omite la medición de ese lado.</p><div class="grid" id="sides"></div></section>
 <section><h2>3 · Inspección manual</h2><div class="grid" id="inspection"></div><label for="notes">Observaciones</label><textarea id="notes" rows="3" placeholder="Ubicación de defectos, rayas, dobleces, etc."></textarea><button class="primary" id="save">Guardar evaluación</button><p id="message" role="status"></p></section>
 <section><h2>4 · Historial y resultados reales</h2><p class="muted">Los registros se guardan en este navegador, sin fotografías. Introduce el resultado oficial si envías la carta a PSA. Guarda una exportación antes de borrar datos del navegador.</p><button id="export">Exportar JSON</button><div id="history"></div></section>
 <footer class="muted">Las detecciones automáticas son propuestas geométricas, no calificaciones ni probabilidades PSA. Las fotografías no salen del dispositivo.</footer></main>
@@ -52,13 +52,13 @@ function robustLine(points){
  if(good.length<points.length*.75||median(errors)>3.5||Math.abs(m)>.55)throw Error("Contorno irregular o inclinado");
  return {m,b};
 }
-function detectOuterPixels(d,w,h){
+function detectOuterAtThreshold(d,w,h,thresholdMultiplier){
  if(w<50||h<50)throw Error("Imagen demasiado pequeña");
  const border=[];for(let i=0;i<20;i++){let x=Math.round((w-1)*i/19),y=Math.round((h-1)*i/19);border.push((x+w*2)*4,(x+w*(h-3))*4,(2+w*y)*4,(w-3+w*y)*4)}
  const bg=[0,1,2].map(c=>median(border.map(i=>d[i+c])));
  const noise=median(border.map(i=>Math.hypot(d[i]-bg[0],d[i+1]-bg[1],d[i+2]-bg[2])));
- if(noise>23)throw Error("Fondo poco uniforme");
- const threshold=Math.max(28,noise*3+16);
+ if(noise>45)throw Error("Fondo demasiado irregular");
+ const threshold=Math.max(28,noise*3+16)*thresholdMultiplier;
  function fg(x,y){let i=(y*w+x)*4;return Math.hypot(d[i]-bg[0],d[i+1]-bg[1],d[i+2]-bg[2])>threshold}
  function scan(fixed,vertical,reverse){
   let n=vertical?h:w,run=0;
@@ -76,7 +76,24 @@ function detectOuterPixels(d,w,h){
  const ww=(dist(p[0],p[1])+dist(p[2],p[3]))/2,hh=(dist(p[0],p[3])+dist(p[1],p[2]))/2;
  if(p.some(q=>!Number.isFinite(q.x+q.y)||q.x<5||q.y<5||q.x>w-6||q.y>h-6)||ww<w*.25||hh<h*.28||ww/hh<.53||ww/hh>.91)throw Error("No se encontró una carta vertical completa");
  if(lists.some(a=>a.length<16))throw Error("Contorno incompleto");
+ const center={x:p.reduce((sum,q)=>sum+q.x,0)/4,y:p.reduce((sum,q)=>sum+q.y,0)/4};
+ if(Math.abs(center.x-w/2)>w*.22||Math.abs(center.y-h/2)>h*.22)throw Error("Centra la carta en la foto");
  return p;
+}
+
+function detectOuterPixels(d,w,h){
+ const candidates=[];
+ for(const multiplier of [1,1.5,2,2.6,3.3,4]){
+  try{candidates.push({p:detectOuterAtThreshold(d,w,h,multiplier),multiplier})}catch{}
+ }
+ if(!candidates.length)throw Error("No se encontró un contorno estable; usa un fondo mate contrastante");
+ const distance=(a,b)=>Math.max(...a.map((q,i)=>Math.hypot(q.x-b[i].x,q.y-b[i].y)));
+ const tolerance=Math.max(3,Math.min(w,h)*.012);
+ const groups=candidates.map(c=>({c,matches:candidates.filter(k=>distance(c.p,k.p)<=tolerance)})).sort((a,b)=>b.matches.length-a.matches.length||a.c.multiplier-b.c.multiplier);
+ const best=groups[0];
+ if(best.matches.length<2)throw Error("El contorno cambia según el contraste; revisa manualmente");
+ // Keep the lowest agreeing threshold to limit inward bias on the outer border.
+ return best.matches.sort((a,b)=>a.multiplier-b.multiplier)[0].p;
 }
 function detectInnerPixels(d,w,h){
  function edge(vertical,reverse){
@@ -111,10 +128,10 @@ function autoMeasure(s){
  Object.assign(s,{rect:null,outer:[],inner:[],measurement:null,proposed:false,viewOuter:false,outerMethod:"manual",hint:""});
  try{
   s.outer=detectOuter(s.original);s.rect=rectify(s.original,s.outer);s.outerMethod="auto";
- }catch(err){s.outer=[];s.hint="Contorno automático no fiable: "+err.message+". Marca las esquinas manualmente.";refresh(s);return}
+ }catch(err){s.outer=[];s.hint="No se pudo confirmar el contorno: "+err.message+". Marca las esquinas manualmente.";refresh(s);return}
  try{
   s.inner=detectInner(s.rect);s.measurement=measure(s.inner);s.measurement.method="automatic-assisted";s.proposed=true;s.hint="Propuesta automática: verifica el contorno y los cuatro márgenes antes de confirmar.";
- }catch(err){s.inner=[];s.hint="Contorno detectado; marco no fiable. Marca los cuatro límites manualmente."}
+ }catch(err){s.inner=[];s.hint="Contorno detectado. El marco interior no es inequívoco (frecuente en cartas full art). Marca los límites manualmente si son visibles; si no, deja ese lado sin medir. Puedes identificar la carta con OCR aunque no tenga medición."}
  refresh(s);
 }
 function draw(s){
@@ -182,9 +199,9 @@ function show(){
  });
 }
 $("save").onclick=()=>{const name=$("name").value.trim(),set=$("set").value.trim();if(!name){$("message").textContent="Escribe el nombre de la carta.";return}if(states.front.proposed||states.back.proposed){$("message").textContent="Confirma o corrige las propuestas automáticas antes de guardar.";return}if(!states.front.measurement&&!states.back.measurement){$("message").textContent="Completa al menos una medición de centrado.";return}
- const item={id:globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random(),createdAt:new Date().toISOString(),appVersion:"0.3",name,set,catalog:window.pregradeCatalogSelection?.()||null,front:states.front.measurement,back:states.back.measurement,defects:Object.fromEntries(defectFields.map((x,i)=>[x,$("defect"+i).value])),notes:$("notes").value,psa:"",cert:""};
+ const item={id:globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random(),createdAt:new Date().toISOString(),appVersion:"0.3.1",name,set,catalog:window.pregradeCatalogSelection?.()||null,front:states.front.measurement,back:states.back.measurement,defects:Object.fromEntries(defectFields.map((x,i)=>[x,$("defect"+i).value])),notes:$("notes").value,psa:"",cert:""};
  if(persist([...load(),item])){$("message").textContent="Evaluación guardada en este dispositivo.";show()}
 };
-$("export").onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify({schemaVersion:1,appVersion:"0.3",records:load()},null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="pregrade-evaluaciones.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+$("export").onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify({schemaVersion:1,appVersion:"0.3.1",records:load()},null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="pregrade-evaluaciones.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 show();
 </script><script src="./catalog.js"></script></body></html>
