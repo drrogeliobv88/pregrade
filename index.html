@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PreGrade AI | 0.3.3</title>
+<html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PreGrade AI | 0.3.4</title>
 <style>
 :root{color-scheme:dark;--bg:#10151d;--panel:#1a2431;--line:#354457;--accent:#68d9b5;--muted:#aebed0}*{box-sizing:border-box}body{font:16px system-ui,sans-serif;background:var(--bg);color:#edf4fa;margin:0}main{max-width:1020px;margin:auto;padding:20px}h1{margin:0;color:var(--accent)}h2{font-size:1.15rem}p{line-height:1.5}small,.muted{color:var(--muted)}section{background:var(--panel);border:1px solid var(--line);padding:16px;border-radius:14px;margin:14px 0}label{display:block;margin:10px 0 5px}input,select,textarea,button{font:inherit;border-radius:8px;padding:10px;border:1px solid var(--line);background:#101923;color:inherit;max-width:100%}input:not([type=file]),textarea,select{width:100%}button{cursor:pointer;background:#25384a;margin:5px 4px 5px 0}button.primary{background:var(--accent);color:#0b2520;font-weight:700}button:disabled{opacity:.45;cursor:default}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}canvas{display:block;width:100%;height:auto;max-height:65vh;object-fit:contain;background:#0b1118;touch-action:manipulation;border:1px solid var(--line)}.results{font-size:1.15rem;font-weight:700;color:var(--accent)}.status{min-height:48px}.record{border-top:1px solid var(--line);padding:12px 0;overflow-wrap:anywhere}header{margin-bottom:18px}.notice{border-left:3px solid #e9bd68;padding-left:12px}a{color:var(--accent)}.catalog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}.catalog-card{display:flex;align-items:center;flex-direction:column;gap:5px;text-align:center;overflow-wrap:anywhere;margin:0;padding:8px}.catalog-card img{width:100%;max-width:115px;aspect-ratio:5/7;object-fit:contain}.reference-card{max-width:150px;width:100%;height:auto}.catalog-card small{font-size:12px}#ocrText{overflow-wrap:anywhere}#cardDetails p{margin:6px 0}
-</style></head><body><main><header><h1>PreGrade AI</h1><p class="muted">Laboratorio de pregradeo · Pokémon TCG · v0.3.3</p><p class="notice">Prototipo de medición asistida. No autentica ni predice una calificación PSA. Sin garantía comercial ni afiliación con PSA.</p></header>
+</style></head><body><main><header><h1>PreGrade AI</h1><p class="muted">Laboratorio de pregradeo · Pokémon TCG · v0.3.4</p><p class="notice">Prototipo de medición asistida. No autentica ni predice una calificación PSA. Sin garantía comercial ni afiliación con PSA.</p></header>
 <section><h2>1 · Identificar carta</h2><p>Busca en TCGdex por nombre o número, o carga el anverso en el paso 2 para leer el texto de la carta. Confirma la ficha exacta comparando la imagen de referencia.</p><div class="grid"><div><label for="catalogLanguage">Idioma de la carta</label><select id="catalogLanguage"><option value="en">Inglés</option><option value="es">Español (España)</option><option value="es-mx">Español (Latinoamérica)</option></select></div><div><label for="catalogQuery">Nombre para buscar</label><input id="catalogQuery" placeholder="Ej. Charizard ex"></div><div><label for="catalogNumber">Número para buscar (opcional)</label><input id="catalogNumber" placeholder="Ej. 199/165"></div></div><button type="button" class="primary" id="searchCard">Buscar en catálogo</button><button type="button" id="ocrCard">Leer foto del anverso</button><p class="muted">La búsqueda utiliza Internet. El OCR descarga Tesseract.js y datos de idioma de terceros y procesa la foto en el navegador. No se envía la foto al catálogo.</p><p id="catalogStatus" role="status"></p><p id="ocrText" class="muted"></p><div id="catalogResults" class="catalog-grid"></div><div id="cardDetails"></div><label for="variant">Variante física (confirmación manual)</label><select id="variant"><option value="">Sin confirmar</option></select><h3>Datos finales de la carta</h3><div class="grid"><div><label for="name">Nombre</label><input id="name" placeholder="Ej. Charizard ex"></div><div><label for="set">Edición y número</label><input id="set" placeholder="Ej. 151 · 199/165"></div></div></section>
 <section><h2>2 · Medición del centrado</h2><p>Fotografía cada lado sobre fondo mate, sin funda ni reflejos, con las cuatro esquinas visibles y espacio alrededor. Las capturas de pantalla y fotos de catálogo solo sirven para probar o identificar, no para evaluar el estado físico real. La detección automática intenta localizar la carta y su marco. Revisa las líneas antes de confirmar. Si falla, marca las esquinas exteriores y los límites interiores manualmente. Utiliza fondo mate que contraste con la carta, preferentemente negro para bordes plateados. Evita capturas de pantalla, fundas y otras cartas. Si no hay marco identificable, omite la medición de ese lado.</p><div class="grid" id="sides"></div></section>
 <section><h2>3 · Inspección manual</h2><div class="grid" id="inspection"></div><label for="notes">Observaciones</label><textarea id="notes" rows="3" placeholder="Ubicación de defectos, rayas, dobleces, etc."></textarea><button class="primary" id="save">Guardar evaluación</button><p id="message" role="status"></p></section>
@@ -192,15 +192,25 @@ function detectOuter(source,raw=false){
  return points.map(p=>({x:p.x*source.width/small.width,y:p.y*source.height/small.height}));
 }
 function detectInner(source){return detectInnerPixels(source.getContext("2d").getImageData(0,0,source.width,source.height).data,source.width,source.height)}
+function sideReady(s){return Boolean(s.rect&&(s.skipped||(s.measurement&&!s.proposed)))}
+function acceptMeasurement(s){
+ if(!s.measurement||!s.proposed)return false;
+ s.proposed=false;s.skipped=false;s.hint="Medición confirmada por el usuario.";return true;
+}
+function skipMeasurement(s){
+ if(!s.rect)return false;
+ s.measurement=null;s.inner=[];s.proposed=false;s.skipped=true;s.viewOuter=false;
+ s.hint="Contorno aceptado. Centrado no evaluado; no se asignará una nota.";return true;
+}
 function autoMeasure(s){
  if(!s.original)return;
- Object.assign(s,{rect:null,outer:[],inner:[],measurement:null,proposed:false,viewOuter:false,outerMethod:"manual",hint:""});
+ Object.assign(s,{rect:null,outer:[],inner:[],measurement:null,proposed:false,skipped:false,viewOuter:false,outerMethod:"manual",hint:""});
  try{
   s.outer=detectOuter(s.original,s.raw.checked);s.rect=rectify(s.original,s.outer);s.outerMethod="auto";
  }catch(err){s.outer=[];s.hint=err.message.includes("toca el borde")?err.message:"No se pudo confirmar el contorno: "+err.message+". Marca las esquinas manualmente.";refresh(s);return}
  try{
   s.inner=detectInner(s.rect);s.measurement=measure(s.inner);s.measurement.method="automatic-assisted";s.proposed=true;s.hint="Propuesta automática: verifica el contorno y los cuatro márgenes antes de confirmar.";
- }catch(err){s.inner=[];s.hint="Contorno detectado. El marco interior no es inequívoco (frecuente en cartas full art). Marca los límites manualmente si son visibles; si no, deja ese lado sin medir. Puedes identificar la carta con OCR aunque no tenga medición."}
+ }catch(err){s.inner=[];s.hint="Contorno detectado. El marco interior no es inequívoco (frecuente en cartas full art). Pulsa Corregir márgenes y marca los cuatro límites interiores si son visibles, o pulsa Aceptar sin medir centrado. Puedes identificar la carta con OCR."}
  refresh(s);
 }
 function draw(s){
@@ -212,14 +222,14 @@ function draw(s){
 }
 function refresh(s){
  s.status.textContent=s.hint||(!s.original?"Selecciona una fotografía.":!s.rect?"Marca "+cornerNames[s.outer.length]+".":s.inner.length<4?"Marca "+borderNames[s.inner.length]+".":"Medición lista.");
- s.confirm.disabled=!s.proposed;s.auto.disabled=!s.original;s.manual.disabled=!s.rect;s.preview.disabled=!s.rect;s.preview.textContent=s.viewOuter?"Ver márgenes":"Ver contorno";
- s.result.textContent=s.measurement?(s.proposed?"Propuesta · ":"")+"Izq./der. "+s.measurement.horizontal.join(" / ")+" · Sup./inf. "+s.measurement.vertical.join(" / "):"";
+ s.confirm.disabled=!s.measurement||!s.proposed;s.confirm.textContent=s.measurement&&!s.proposed?"Medición confirmada":"Confirmar medición";s.skip.disabled=!s.rect||s.skipped;s.skip.textContent=s.skipped?"Centrado omitido":"Aceptar sin medir centrado";s.auto.disabled=!s.original;s.manual.disabled=!s.rect;s.preview.disabled=!s.rect;s.preview.textContent=s.viewOuter?"Ver márgenes":"Ver contorno";
+ s.result.textContent=s.skipped?"Centrado no evaluado":s.measurement?(s.proposed?"Pendiente de confirmar · ":"Confirmada · ")+"Izq./der. "+s.measurement.horizontal.join(" / ")+" · Sup./inf. "+s.measurement.vertical.join(" / "):"";
  draw(s);
 }
 function buildSide(key,label){
- const root=document.createElement("div");root.innerHTML='<h3>'+label+'</h3><label>Seleccionar foto <input type="file" accept="image/*"></label><p class="status" aria-live="polite"></p><canvas width="600" height="838" aria-label="Imagen para marcar puntos"></canvas><label><input type="checkbox" data-act="raw" style="width:auto"> Carta sin funda ni cápsula (habilita detector de contraste local)</label><button type="button" data-act="auto">Detectar automáticamente</button><button type="button" data-act="preview">Ver contorno</button><button type="button" data-act="confirm" class="primary">Confirmar medición</button><button type="button" data-act="manual">Corregir márgenes</button><button type="button" data-act="reset">Marcar todo manualmente</button><p class="results"></p>';
+ const root=document.createElement("div");root.innerHTML='<h3>'+label+'</h3><label>Seleccionar foto <input type="file" accept="image/*"></label><p class="status" aria-live="polite"></p><canvas width="600" height="838" aria-label="Imagen para marcar puntos"></canvas><label><input type="checkbox" data-act="raw" style="width:auto"> Carta sin funda ni cápsula (habilita detector de contraste local)</label><button type="button" data-act="auto">Detectar automáticamente</button><button type="button" data-act="preview">Ver contorno</button><button type="button" data-act="confirm" class="primary">Confirmar medición</button><button type="button" data-act="manual">Corregir márgenes</button><button type="button" data-act="skip">Aceptar sin medir centrado</button><button type="button" data-act="reset">Marcar todo manualmente</button><p class="results"></p>';
  $("sides").append(root);
- const s=states[key]={canvas:root.querySelector("canvas"),status:root.querySelector(".status"),result:root.querySelector(".results"),original:null,rect:null,outer:[],inner:[],measurement:null,proposed:false,viewOuter:false,hint:"",outerMethod:"manual",raw:root.querySelector("[data-act=raw]"),auto:root.querySelector("[data-act=auto]"),confirm:root.querySelector("[data-act=confirm]"),preview:root.querySelector("[data-act=preview]"),manual:root.querySelector("[data-act=manual]")};
+ const s=states[key]={canvas:root.querySelector("canvas"),status:root.querySelector(".status"),result:root.querySelector(".results"),original:null,rect:null,outer:[],inner:[],measurement:null,proposed:false,skipped:false,viewOuter:false,hint:"",outerMethod:"manual",skip:root.querySelector("[data-act=skip]"),raw:root.querySelector("[data-act=raw]"),auto:root.querySelector("[data-act=auto]"),confirm:root.querySelector("[data-act=confirm]"),preview:root.querySelector("[data-act=preview]"),manual:root.querySelector("[data-act=manual]")};
  root.querySelector("input").addEventListener("change",async e=>{
   let file=e.target.files[0];if(!file)return;
   if(key==="front")window.pregradeCatalogReset?.();
@@ -230,22 +240,23 @@ function buildSide(key,label){
   }catch(err){s.status.textContent="No se pudo leer la imagen. Prueba JPG o PNG."}finally{URL.revokeObjectURL(url)}
  });
  s.canvas.addEventListener("click",e=>{
-  if(!s.original||s.measurement||s.viewOuter)return;
+  if(!s.original||s.measurement||s.viewOuter||s.skipped)return;
   s.hint="";
   const r=s.canvas.getBoundingClientRect(),scale=Math.min(r.width/s.canvas.width,r.height/s.canvas.height);
   const x=(e.clientX-r.left-(r.width-s.canvas.width*scale)/2)/scale,y=(e.clientY-r.top-(r.height-s.canvas.height*scale)/2)/scale;
   if(x<0||y<0||x>=s.canvas.width||y>=s.canvas.height)return;
   try{
    if(!s.rect){s.outer.push({x,y});if(s.outer.length===4)s.rect=rectify(s.original,s.outer)}
-   else{s.inner.push({x,y});if(s.inner.length===4){s.measurement=measure(s.inner);s.measurement.method=s.outerMethod==="auto"?"manual-margins":"manual"}}
+   else{s.inner.push({x,y});if(s.inner.length===4){s.measurement=measure(s.inner);s.measurement.method=s.outerMethod==="auto"?"manual-margins":"manual";s.proposed=true;s.hint="Revisa los cuatro márgenes y pulsa Confirmar medición."}}
    refresh(s);
   }catch(err){if(!s.rect)s.outer=[];else s.inner=[];refresh(s);s.status.textContent=err.message}
  });
  s.auto.onclick=()=>autoMeasure(s);
  s.preview.onclick=()=>{s.viewOuter=!s.viewOuter;refresh(s)};
- s.confirm.onclick=()=>{if(!s.proposed)return;s.proposed=false;s.hint="Medición automática confirmada por el usuario.";refresh(s)};
- s.manual.onclick=()=>{Object.assign(s,{inner:[],measurement:null,proposed:false,viewOuter:false,hint:""});refresh(s)};
- root.querySelector("[data-act=reset]").onclick=()=>{Object.assign(s,{rect:null,outer:[],inner:[],measurement:null,proposed:false,viewOuter:false,outerMethod:"manual",hint:""});refresh(s)};
+ s.confirm.onclick=()=>{if(acceptMeasurement(s))refresh(s)};
+ s.skip.onclick=()=>{if(skipMeasurement(s))refresh(s)};
+ s.manual.onclick=()=>{Object.assign(s,{inner:[],measurement:null,proposed:false,skipped:false,viewOuter:false,hint:""});refresh(s)};
+ root.querySelector("[data-act=reset]").onclick=()=>{Object.assign(s,{rect:null,outer:[],inner:[],measurement:null,proposed:false,skipped:false,viewOuter:false,outerMethod:"manual",hint:""});refresh(s)};
  refresh(s);
 }
 buildSide("front","Anverso");buildSide("back","Reverso");
@@ -268,10 +279,10 @@ function show(){
   let del=node("button","Eliminar");del.onclick=()=>{if(confirm("¿Eliminar esta evaluación?")&&persist(load().filter(x=>x.id!==item.id)))show()};d.append(del);root.append(d);
  });
 }
-$("save").onclick=()=>{const name=$("name").value.trim(),set=$("set").value.trim();if(!name){$("message").textContent="Escribe el nombre de la carta.";return}if(states.front.proposed||states.back.proposed){$("message").textContent="Confirma o corrige las propuestas automáticas antes de guardar.";return}if(!states.front.measurement&&!states.back.measurement){$("message").textContent="Completa al menos una medición de centrado.";return}
- const item={id:globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random(),createdAt:new Date().toISOString(),appVersion:"0.3.3",name,set,catalog:window.pregradeCatalogSelection?.()||null,front:states.front.measurement,back:states.back.measurement,defects:Object.fromEntries(defectFields.map((x,i)=>[x,$("defect"+i).value])),notes:$("notes").value,psa:"",cert:""};
+$("save").onclick=()=>{const name=$("name").value.trim(),set=$("set").value.trim();if(!name){$("message").textContent="Escribe el nombre de la carta.";return}if(states.front.proposed||states.back.proposed){$("message").textContent="Confirma o corrige las propuestas automáticas antes de guardar.";return}if(!sideReady(states.front)&&!sideReady(states.back)){$("message").textContent="Confirma una medición o acepta el contorno sin medir centrado en al menos un lado.";return}
+ const item={id:globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random(),createdAt:new Date().toISOString(),appVersion:"0.3.4",name,set,catalog:window.pregradeCatalogSelection?.()||null,front:states.front.measurement,back:states.back.measurement,centeringStatus:{front:sideReady(states.front)?(states.front.skipped?"skipped":"confirmed"):"not-evaluated",back:sideReady(states.back)?(states.back.skipped?"skipped":"confirmed"):"not-evaluated"},defects:Object.fromEntries(defectFields.map((x,i)=>[x,$("defect"+i).value])),notes:$("notes").value,psa:"",cert:""};
  if(persist([...load(),item])){$("message").textContent="Evaluación guardada en este dispositivo.";show()}
 };
-$("export").onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify({schemaVersion:1,appVersion:"0.3.3",records:load()},null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="pregrade-evaluaciones.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+$("export").onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify({schemaVersion:1,appVersion:"0.3.4",records:load()},null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="pregrade-evaluaciones.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 show();
 </script><script src="./catalog.js"></script></body></html>
