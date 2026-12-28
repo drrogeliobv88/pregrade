@@ -42,6 +42,12 @@ function clearSelection(){selected=null;$("cardDetails").replaceChildren();$("va
 function clearResults(){request++;clearSelection();$("catalogResults").replaceChildren()}
 function imgURL(raw){try{const u=new URL(raw);if(u.protocol==="https:"&&u.hostname==="assets.tcgdex.net")return u.href+"/low.webp"}catch{}return ""}
 function el(tag,value){let n=document.createElement(tag);if(value!==undefined)n.textContent=value;return n}
+function variantOptions(d){
+ if(Array.isArray(d.variants_detailed)&&d.variants_detailed.length){
+  return d.variants_detailed.filter(v=>v.variantId).map(v=>({id:String(v.variantId),label:[variantNames[v.type]||v.type,v.subtype,v.foil,Array.isArray(v.stamp)?v.stamp.join(", "):""].filter(Boolean).join(" · ")||"Variante sin descripción"}));
+ }
+ return Object.entries(variantNames).filter(([key])=>d.variants?.[key]===true).map(([id,label])=>({id,label}));
+}
 async function choose(card,lang,token){
  if(busy||token!==request)return;
  const current=++request;clearSelection();status("Consultando edición y variantes…");
@@ -56,9 +62,7 @@ async function choose(card,lang,token){
   const details=$("cardDetails");details.replaceChildren(el("strong",d.name),el("p",d.set.name+" · "+number+" · Rareza: "+(d.rarity||"No disponible")));
   let src=imgURL(d.image||card.image);if(src){const img=el("img");img.src=src;img.alt="Referencia de catálogo";img.loading="lazy";img.className="reference-card";img.onerror=()=>img.remove();details.append(img)}
   const variants=$("variant");variants.replaceChildren(new Option("Sin confirmar",""));
-  if(Array.isArray(d.variants_detailed)&&d.variants_detailed.length){
-   for(const v of d.variants_detailed){if(!v.variantId)continue;variants.append(new Option([variantNames[v.type]||v.type,v.subtype,v.foil,Array.isArray(v.stamp)?v.stamp.join(", "):""].filter(Boolean).join(" · "),v.variantId))}
-  }else for(const [key,label] of Object.entries(variantNames))if(d.variants?.[key]===true)variants.append(new Option(label,key));
+  for(const v of variantOptions(d))variants.append(new Option(v.label,v.id));
   $("catalogResults").replaceChildren();status("Ficha seleccionada. Confirma que coincide con tu carta y elige la variante si la conoces.");
  }catch(e){if(current===request)status("No se pudo obtener la ficha. Vuelve a buscar o escribe los datos manualmente.")}
 }
@@ -115,6 +119,13 @@ $("searchCard").onclick=()=>search($("catalogQuery").value,$("catalogNumber").va
 $("ocrCard").onclick=recognize;
 $("catalogLanguage").onchange=()=>{clearResults();$("ocrText").textContent="";status("Idioma actualizado. Realiza una búsqueda nueva.")};
 for(const id of ["name","set"])$(id).addEventListener("input",()=>{clearResults();status("Datos editados manualmente; ficha de catálogo desvinculada.")});
-window.pregradeCatalogSelection=()=>selected?{...selected,variant:$("variant").value||null}:null;
+window.pregradeCatalogSelection=()=>{const option=$("variant").selectedOptions[0];return selected?{...selected,variant:option?.value||null,variantLabel:option?.value?option.textContent:null}:null};
+window.pregradeResolveVariant=async function(item){
+ if(!item?.variant)return null;
+ if(variantNames[item.variant])return variantNames[item.variant];
+ if(!["en","es","es-mx"].includes(item.language)||!item.id)return null;
+ const d=await getJSON(api+item.language+"/cards/"+encodeURIComponent(item.id));
+ return variantOptions(d).find(v=>v.id===item.variant)?.label||null;
+};
 window.pregradeCatalogReset=()=>{clearResults();$("ocrText").textContent="";status("Nueva foto: confirma nuevamente la identidad.")};
 })();
