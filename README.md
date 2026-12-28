@@ -40,3 +40,9 @@ Las imágenes se procesan en el dispositivo; el historial local guarda medicione
 - Detector adicional de componentes conectados con máscaras de luminancia y color dorado, consenso geométrico y comprobación de proximidad a los bordes de imagen.
 - Prueba local Node.js del nuevo detector con dos imágenes aportadas por el usuario (no publicadas): Maushold, contorno detectado; Mega Rayquaza ex, imagen demasiado ajustada al borde derecho, rechazo preventivo.
 - Las capturas de catálogo no permiten evaluar daños reales. Las fundas y reflejos pueden causar detecciones incorrectas. El detector sigue siendo heurístico y necesita confirmación humana. Integración en navegador pendiente de comprobación.
+
+## Corrección 0.3.3
+- Seis fotos privadas de regresión (no incluidas): el detector 0.3.2 rechazó cinco y agrupó dos cartas horizontales como una sola. Pruebas Node.js con píxeles redimensionados a 480 px; no equivalen a una prueba integral de navegador.
+- Detectar componentes oscuros y horizontales; rechazar múltiples candidatos separados y no confundir componentes del fondo que llegan al límite con cartas recortadas.
+- Detector local de gradiente opcional: tras cargar una carta sin funda ni cápsula, marcar la casilla correspondiente y pulsar Detectar automáticamente. Encontró un contorno aproximado en Raikou ex 033/103. El borde inferior necesita revisión. No usar con protectores; puede confundir el plástico con la carta.
+- Las otras cuatro fotos con protectores no arrojaron un contorno fiable en la prueba normal. La foto de dos cartas se rechazó explícitamente. No se validaron los márgenes interiores ni la predicción PSA.
