@@ -3,9 +3,9 @@
 Prototipo independiente de pregradeo de cartas coleccionables. Inicialmente Pokémon TCG.
 
 ## Ejecutar
-Abrir `index.html` en un navegador moderno. Sin dependencias externas. Para publicar el sitio estático, activar GitHub Pages en Settings > Pages > Deploy from a branch > main > / (root).
+Abrir `index.html` en un navegador moderno. La medición funciona sin servicios externos; la identificación requiere Internet para TCGdex y, opcionalmente, Tesseract.js. Para publicar el sitio estático, activar GitHub Pages en Settings > Pages > Deploy from a branch > main > / (root).
 
-## MVP 0.2
+## MVP 0.3
 - Cargar imágenes del anverso y reverso.
 - Proponer automáticamente el contorno de cartas verticales sobre fondo mate y uniforme, con ajuste robusto de líneas y rectificación por homografía.
 - Proponer márgenes mediante perfiles de contraste RGB en varias líneas de muestreo. Revisar el contorno y confirmar los márgenes antes de guardar.
@@ -13,6 +13,14 @@ Abrir `index.html` en un navegador moderno. Sin dependencias externas. Para publ
 - Registrar el método de medición y la versión del programa en los nuevos registros.
 - Registrar manualmente daños de esquinas, bordes y superficie.
 - Guardar registros localmente, registrar resultado PSA y exportar JSON.
+
+## Identificación de cartas (0.3)
+- Buscar por nombre y/o número en TCGdex, en inglés o español (España y Latinoamérica).
+- Tras cargar y rectificar el anverso, pulsar Leer foto del anverso. OCR local de la zona superior e inferior con Tesseract.js 6.0.1 (descarga desde CDN).
+- Confirmar la ficha exacta mediante comparación visual y elegir la variante física manualmente. No se detecta automáticamente la variante holográfica.
+- Guardar identificador, idioma, rareza y variante junto con las mediciones. Los registros anteriores siguen siendo compatibles.
+- La búsqueda y el OCR pueden fallar o no cubrir ciertas ediciones. Se mantiene la introducción manual. Las fotos no se envían a TCGdex; el navegador descarga código OCR de terceros, datos de idioma y referencias del catálogo. No constituye autenticación.
+- Pruebas unitarias de normalización, extracción de número y orden de candidatos con datos sintéticos. Pendiente de prueba integral en navegador y fotografías reales.
 
 ## Límites
 No autentica cartas ni predice una nota PSA todavía. No hay garantía ni afiliación con PSA. Las mediciones dependen de la captura y de los puntos marcados. No usar el centrado como nota global. Cartas sin marco claro requieren otro método. El algoritmo es heurístico, no IA entrenada; una detección aceptada puede ser incorrecta. Utilizar fondo contrastante, sin otros objetos, carta completa y vertical. No interpretar la detección como probabilidad de acierto PSA. Prototipo pendiente de pruebas en teléfonos y con cartas reales.
