@@ -114,7 +114,7 @@ async function recognize(){
 $("searchCard").onclick=()=>search($("catalogQuery").value,$("catalogNumber").value);
 $("ocrCard").onclick=recognize;
 $("catalogLanguage").onchange=()=>{clearResults();$("ocrText").textContent="";status("Idioma actualizado. Realiza una búsqueda nueva.")};
-for(const id of ["name","set"])$(id).addEventListener("input",()=>{clearSelection();status("Datos editados manualmente; ficha de catálogo desvinculada.")});
+for(const id of ["name","set"])$(id).addEventListener("input",()=>{clearResults();status("Datos editados manualmente; ficha de catálogo desvinculada.")});
 window.pregradeCatalogSelection=()=>selected?{...selected,variant:$("variant").value||null}:null;
 window.pregradeCatalogReset=()=>{clearResults();$("ocrText").textContent="";status("Nueva foto: confirma nuevamente la identidad.")};
 })();
