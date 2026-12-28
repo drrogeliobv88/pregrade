@@ -35,3 +35,8 @@ Las imágenes se procesan en el dispositivo; el historial local guarda medicione
 - Pruebas sintéticas: borde plateado sobre fondo oscuro, distractores de contraste bajo y rechazo de imagen vacía.
 - Las cartas full art pueden no tener marco interior medible. Se mantiene el ajuste manual y OCR tras rectificar el contorno. No interpretar ausencia de medición como daño o calificación.
 - Pendiente de prueba con archivo fotográfico original y navegador móvil.
+
+## Corrección 0.3.2
+- Detector adicional de componentes conectados con máscaras de luminancia y color dorado, consenso geométrico y comprobación de proximidad a los bordes de imagen.
+- Prueba local Node.js del nuevo detector con dos imágenes aportadas por el usuario (no publicadas): Maushold, contorno detectado; Mega Rayquaza ex, imagen demasiado ajustada al borde derecho, rechazo preventivo.
+- Las capturas de catálogo no permiten evaluar daños reales. Las fundas y reflejos pueden causar detecciones incorrectas. El detector sigue siendo heurístico y necesita confirmación humana. Integración en navegador pendiente de comprobación.
