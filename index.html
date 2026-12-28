@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PreGrade AI | 0.1</title>
+<style>
+:root{color-scheme:dark;--bg:#10151d;--panel:#1a2431;--line:#354457;--accent:#68d9b5;--muted:#aebed0}*{box-sizing:border-box}body{font:16px system-ui,sans-serif;background:var(--bg);color:#edf4fa;margin:0}main{max-width:1020px;margin:auto;padding:20px}h1{margin:0;color:var(--accent)}h2{font-size:1.15rem}p{line-height:1.5}small,.muted{color:var(--muted)}section{background:var(--panel);border:1px solid var(--line);padding:16px;border-radius:14px;margin:14px 0}label{display:block;margin:10px 0 5px}input,select,textarea,button{font:inherit;border-radius:8px;padding:10px;border:1px solid var(--line);background:#101923;color:inherit;max-width:100%}input:not([type=file]),textarea,select{width:100%}button{cursor:pointer;background:#25384a;margin:5px 4px 5px 0}button.primary{background:var(--accent);color:#0b2520;font-weight:700}button:disabled{opacity:.45;cursor:default}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}canvas{display:block;width:100%;height:auto;max-height:65vh;object-fit:contain;background:#0b1118;touch-action:manipulation;border:1px solid var(--line)}.results{font-size:1.15rem;font-weight:700;color:var(--accent)}.status{min-height:48px}.record{border-top:1px solid var(--line);padding:12px 0;overflow-wrap:anywhere}header{margin-bottom:18px}.notice{border-left:3px solid #e9bd68;padding-left:12px}a{color:var(--accent)}
+</style></head><body><main><header><h1>PreGrade AI</h1><p class="muted">Laboratorio de pregradeo · Pokémon TCG · v0.1</p><p class="notice">Prototipo de medición asistida. No autentica ni predice una calificación PSA. Sin garantía comercial ni afiliación con PSA.</p></header>
+<section><h2>1 · Identificar carta</h2><div class="grid"><div><label for="name">Nombre</label><input id="name" placeholder="Ej. Charizard ex"></div><div><label for="set">Edición y número</label><input id="set" placeholder="Ej. 151 · 199/165"></div></div></section>
+<section><h2>2 · Medición del centrado</h2><p>Fotografía cada lado sobre fondo mate, sin funda ni reflejos, con las cuatro esquinas visibles. Marca las esquinas exteriores en orden y después los límites interiores del marco. Si no hay un marco identificable, omite esa medición.</p><div class="grid" id="sides"></div></section>
+<section><h2>3 · Inspección manual</h2><div class="grid" id="inspection"></div><label for="notes">Observaciones</label><textarea id="notes" rows="3" placeholder="Ubicación de defectos, rayas, dobleces, etc."></textarea><button class="primary" id="save">Guardar evaluación</button><p id="message" role="status"></p></section>
+<section><h2>4 · Historial y resultados reales</h2><p class="muted">Los registros se guardan en este navegador, sin fotografías. Introduce el resultado oficial si envías la carta a PSA. Guarda una exportación antes de borrar datos del navegador.</p><button id="export">Exportar JSON</button><div id="history"></div></section>
+<footer class="muted">Los resultados son mediciones de puntos seleccionados por el usuario, no una certificación. Las fotografías no salen del dispositivo.</footer></main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const W=600,H=838,KEY="pregrade.records.v1";
+const cornerNames=["esquina superior izquierda","esquina superior derecha","esquina inferior derecha","esquina inferior izquierda"];
+const borderNames=["límite interior izquierdo","límite interior derecho","límite interior superior","límite interior inferior"];
+const states={};
+function solve(a,b){
+ const n=b.length,m=a.map((r,i)=>[...r,b[i]]);
+ for(let i=0;i<n;i++){
+  let k=i;for(let j=i+1;j<n;j++)if(Math.abs(m[j][i])>Math.abs(m[k][i]))k=j;
+  if(Math.abs(m[k][i])<1e-9)throw Error("Puntos degenerados");
+  [m[i],m[k]]=[m[k],m[i]];let t=m[i][i];for(let j=i;j<=n;j++)m[i][j]/=t;
+  for(let k=0;k<n;k++)if(k!==i){let f=m[k][i];for(let j=i;j<=n;j++)m[k][j]-=f*m[i][j];}
+ }return m.map(r=>r[n]);
+}
+function rectify(source,p){
+ const cross=(a,b,c)=>(b.x-a.x)*(c.y-b.y)-(b.y-a.y)*(c.x-b.x);
+ if(!p.every((q,i)=>cross(q,p[(i+1)%4],p[(i+2)%4])>1))throw Error("Marca las cuatro esquinas en sentido horario, empezando arriba a la izquierda.");
+ const dst=[[0,0],[W-1,0],[W-1,H-1],[0,H-1]],a=[],b=[];
+ dst.forEach(([x,y],i)=>{let u=p[i].x,v=p[i].y;a.push([x,y,1,0,0,0,-u*x,-u*y],[0,0,0,x,y,1,-v*x,-v*y]);b.push(u,v)});
+ const h=solve(a,b),out=document.createElement("canvas");out.width=W;out.height=H;
+ const ctx=out.getContext("2d"),src=source.getContext("2d").getImageData(0,0,source.width,source.height).data,d=ctx.createImageData(W,H);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  let z=h[6]*x+h[7]*y+1,u=Math.round((h[0]*x+h[1]*y+h[2])/z),v=Math.round((h[3]*x+h[4]*y+h[5])/z);
+  if(u<0||v<0||u>=source.width||v>=source.height||!Number.isFinite(u+v))continue;
+  let j=(y*W+x)*4,k=(v*source.width+u)*4;d.data.set(src.subarray(k,k+4),j);
+ }ctx.putImageData(d,0,0);return out;
+}
+function ratio(a,b){let p=100*a/(a+b);return [Math.round(p*10)/10,Math.round((100-p)*10)/10]}
+function measure(p){
+ let [l,r,t,b]=[p[0].x,W-1-p[1].x,p[2].y,H-1-p[3].y];
+ if(Math.min(l,r,t,b)<=0||p[0].x>=p[1].x||p[2].y>=p[3].y)throw Error("Límites inválidos. Marca nuevamente.");
+ return {horizontal:ratio(l,r),vertical:ratio(t,b),marginsPx:{left:l,right:r,top:t,bottom:b}};
+}
+function draw(s){
+ const base=s.rect||s.original;if(!base)return;
+ s.canvas.width=base.width;s.canvas.height=base.height;const c=s.canvas.getContext("2d");c.drawImage(base,0,0);
+ const points=s.rect?s.inner:s.outer;c.strokeStyle="#68d9b5";c.fillStyle="#68d9b5";c.lineWidth=Math.max(2,base.width/240);c.font=Math.max(15,base.width/45)+"px system-ui";
+ points.forEach((p,i)=>{c.beginPath();c.arc(p.x,p.y,Math.max(5,base.width/100),0,Math.PI*2);c.stroke();c.fillText(String(i+1),p.x+8,p.y+18);if(s.rect){c.beginPath();if(i<2){c.moveTo(p.x,0);c.lineTo(p.x,H)}else{c.moveTo(0,p.y);c.lineTo(W,p.y)}c.stroke()}});
+}
+function refresh(s){
+ s.status.textContent=!s.original?"Selecciona una fotografía.":!s.rect?"Marca "+cornerNames[s.outer.length]+".":s.inner.length<4?"Marca "+borderNames[s.inner.length]+".":"Medición lista.";
+ s.result.textContent=s.measurement?"Izq./der. "+s.measurement.horizontal.join(" / ")+" · Sup./inf. "+s.measurement.vertical.join(" / "):"";
+ draw(s);
+}
+function buildSide(key,label){
+ const root=document.createElement("div");root.innerHTML='<h3>'+label+'</h3><label>Seleccionar foto <input type="file" accept="image/*"></label><p class="status" aria-live="polite"></p><canvas width="600" height="838" aria-label="Imagen para marcar puntos"></canvas><button type="button">Reiniciar marcas</button><p class="results"></p>';
+ $("sides").append(root);
+ const s=states[key]={canvas:root.querySelector("canvas"),status:root.querySelector(".status"),result:root.querySelector(".results"),original:null,rect:null,outer:[],inner:[],measurement:null};
+ root.querySelector("input").addEventListener("change",async e=>{
+  let file=e.target.files[0];if(!file)return;
+  const url=URL.createObjectURL(file);try{const img=new Image();img.src=url;await img.decode();
+   const base=document.createElement("canvas"),scale=Math.min(1,1800/Math.max(img.width,img.height));base.width=Math.max(1,Math.round(img.width*scale));base.height=Math.max(1,Math.round(img.height*scale));base.getContext("2d").drawImage(img,0,0,base.width,base.height);
+   Object.assign(s,{original:base,rect:null,outer:[],inner:[],measurement:null});refresh(s);
+  }catch(err){s.status.textContent="No se pudo leer la imagen. Prueba JPG o PNG."}finally{URL.revokeObjectURL(url)}
+ });
+ s.canvas.addEventListener("click",e=>{
+  if(!s.original||s.measurement)return;
+  const r=s.canvas.getBoundingClientRect(),scale=Math.min(r.width/s.canvas.width,r.height/s.canvas.height);
+  const x=(e.clientX-r.left-(r.width-s.canvas.width*scale)/2)/scale,y=(e.clientY-r.top-(r.height-s.canvas.height*scale)/2)/scale;
+  if(x<0||y<0||x>=s.canvas.width||y>=s.canvas.height)return;
+  try{
+   if(!s.rect){s.outer.push({x,y});if(s.outer.length===4)s.rect=rectify(s.original,s.outer)}
+   else{s.inner.push({x,y});if(s.inner.length===4)s.measurement=measure(s.inner)}
+   refresh(s);
+  }catch(err){if(!s.rect)s.outer=[];else s.inner=[];refresh(s);s.status.textContent=err.message}
+ });
+ root.querySelector("button").addEventListener("click",()=>{Object.assign(s,{rect:null,outer:[],inner:[],measurement:null});refresh(s)});
+ refresh(s);
+}
+buildSide("front","Anverso");buildSide("back","Reverso");
+const defectFields=["Esquinas","Bordes","Superficie"];
+defectFields.forEach((name,i)=>{let div=document.createElement("div");div.innerHTML='<label for="defect'+i+'">'+name+'</label><select id="defect'+i+'"><option>No evaluado</option><option>Sin defectos visibles</option><option>Desgaste leve</option><option>Daño moderado</option><option>Daño importante</option></select>';$("inspection").append(div)});
+function load(){try{const a=JSON.parse(localStorage.getItem(KEY)||"[]");return Array.isArray(a)?a:[]}catch{return []}}
+function persist(a){try{localStorage.setItem(KEY,JSON.stringify(a));return true}catch{$("message").textContent="No se pudo guardar localmente. Revisa permisos o espacio disponible.";return false}}
+function node(tag,text){const n=document.createElement(tag);n.textContent=text;return n}
+function show(){
+ const root=$("history");root.replaceChildren();let a=load();if(!a.length)root.append(node("p","Sin evaluaciones guardadas."));
+ a.slice().reverse().forEach(item=>{
+  let d=node("div","");d.className="record";d.append(node("strong",item.name+" · "+item.set),node("p",new Date(item.createdAt).toLocaleString()));
+  for(const [key,label] of [["front","Anverso"],["back","Reverso"]]){const m=item[key];d.append(node("p",label+": "+(m?m.horizontal.join("/")+" horizontal · "+m.vertical.join("/")+" vertical":"No medido")))}
+  d.append(node("p",Object.entries(item.defects).map(([k,v])=>k+": "+v).join(" · ")),node("p",item.notes||"Sin observaciones"));
+  const lab=node("label","Resultado oficial PSA (opcional)");let sel=document.createElement("select");lab.append(sel);["","1","1.5","2","2.5","3","3.5","4","4.5","5","5.5","6","6.5","7","7.5","8","8.5","9","10","Sin calificación"].forEach(v=>{let o=node("option",v||"Pendiente");o.value=v;sel.append(o)});sel.value=item.psa||"";d.append(lab);
+  let cert=document.createElement("input");cert.placeholder="Número de certificado PSA (opcional)";cert.value=item.cert||"";d.append(cert);
+  let save=node("button","Actualizar resultado");save.onclick=()=>{let all=load(),r=all.find(x=>x.id===item.id);if(r){r.psa=sel.value;r.cert=cert.value.trim();if(persist(all))show()}};d.append(save);
+  let del=node("button","Eliminar");del.onclick=()=>{if(confirm("¿Eliminar esta evaluación?")&&persist(load().filter(x=>x.id!==item.id)))show()};d.append(del);root.append(d);
+ });
+}
+$("save").onclick=()=>{const name=$("name").value.trim(),set=$("set").value.trim();if(!name){$("message").textContent="Escribe el nombre de la carta.";return}if(!states.front.measurement&&!states.back.measurement){$("message").textContent="Completa al menos una medición de centrado.";return}
+ const item={id:globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random(),createdAt:new Date().toISOString(),name,set,front:states.front.measurement,back:states.back.measurement,defects:Object.fromEntries(defectFields.map((x,i)=>[x,$("defect"+i).value])),notes:$("notes").value,psa:"",cert:""};
+ if(persist([...load(),item])){$("message").textContent="Evaluación guardada en este dispositivo.";show()}
+};
+$("export").onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify({schemaVersion:1,records:load()},null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="pregrade-evaluaciones.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+show();
+</script></body></html>
