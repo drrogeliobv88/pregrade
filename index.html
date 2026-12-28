@@ -1,20 +1,47 @@
 <!doctype html>
-<html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PreGrade AI | 0.5.0</title>
+<html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PreGrade AI | 0.6.0</title>
 <style>
 :root{color-scheme:dark;--bg:#10151d;--panel:#1a2431;--line:#354457;--accent:#68d9b5;--muted:#aebed0}*{box-sizing:border-box}body{font:16px system-ui,sans-serif;background:var(--bg);color:#edf4fa;margin:0}main{max-width:1020px;margin:auto;padding:20px}h1{margin:0;color:var(--accent)}h2{font-size:1.15rem}p{line-height:1.5}small,.muted{color:var(--muted)}section{background:var(--panel);border:1px solid var(--line);padding:16px;border-radius:14px;margin:14px 0}label{display:block;margin:10px 0 5px}input,select,textarea,button{font:inherit;border-radius:8px;padding:10px;border:1px solid var(--line);background:#101923;color:inherit;max-width:100%}input:not([type=file]),textarea,select{width:100%}button{cursor:pointer;background:#25384a;margin:5px 4px 5px 0}button.primary{background:var(--accent);color:#0b2520;font-weight:700}button:disabled{opacity:.45;cursor:default}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}canvas{display:block;width:100%;height:auto;max-height:65vh;object-fit:contain;background:#0b1118;touch-action:manipulation;border:1px solid var(--line)}.results{font-size:1.15rem;font-weight:700;color:var(--accent)}.status{min-height:48px}.record{border-top:1px solid var(--line);padding:12px 0;overflow-wrap:anywhere}header{margin-bottom:18px}.notice{border-left:3px solid #e9bd68;padding-left:12px}a{color:var(--accent)}.review-warning{color:#f4cc85;border-left:3px solid #e9bd68;padding:8px 10px;background:#332a20;border-radius:4px}.review-check{font-size:.92rem;color:#f4cc85}.review-check input{width:auto;margin-right:8px}[hidden]{display:none!important}.catalog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}.catalog-card{display:flex;align-items:center;flex-direction:column;gap:5px;text-align:center;overflow-wrap:anywhere;margin:0;padding:8px}.catalog-card img{width:100%;max-width:115px;aspect-ratio:5/7;object-fit:contain}.reference-card{max-width:150px;width:100%;height:auto}.catalog-card small{font-size:12px}#ocrText{overflow-wrap:anywhere}#cardDetails p{margin:6px 0}
-.inspection-crops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.inspection-crops figure{margin:0;min-width:0;background:#101923;padding:6px;border-radius:8px}.inspection-crops figcaption{font-size:.8rem;margin-bottom:5px}.inspection-crops canvas{max-height:230px;image-rendering:auto}.inspection-crops figure:last-child{grid-column:1/-1}.analysis-panel{padding:10px;background:#101923;border-radius:8px;margin-top:8px}.analysis-panel p{font-size:.9rem;margin:6px 0}.analysis-panel summary{cursor:pointer;color:var(--accent)}.build-tag{font-size:.8rem;color:var(--muted)}</style></head><body><main><header><h1>PreGrade AI</h1><p class="muted">Laboratorio de pregradeo · Pokémon TCG · v0.5.0</p><p class="build-tag">Compilación 050 · visión y referencia</p><p class="notice">Prototipo de medición asistida. No autentica ni predice una calificación PSA. Sin garantía comercial ni afiliación con PSA.</p></header>
+.inspection-crops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.inspection-crops figure{margin:0;min-width:0;background:#101923;padding:6px;border-radius:8px}.inspection-crops figcaption{font-size:.8rem;margin-bottom:5px}.inspection-crops canvas{max-height:230px;image-rendering:auto}.inspection-crops figure:last-child{grid-column:1/-1}.analysis-panel{padding:10px;background:#101923;border-radius:8px;margin-top:8px}.analysis-panel p{font-size:.9rem;margin:6px 0}.analysis-panel summary{cursor:pointer;color:var(--accent)}.build-tag{font-size:.8rem;color:var(--muted)}</style></head><body><main><header><h1>PreGrade AI</h1><p class="muted">Laboratorio de pregradeo · Pokémon TCG · v0.6.0</p><p class="build-tag">Compilación 060 · admisión fotográfica</p><p class="notice">Prototipo de medición asistida. No autentica ni predice una calificación PSA. Sin garantía comercial ni afiliación con PSA.</p></header>
 <section><h2>1 · Identificar carta</h2><p>Busca en TCGdex por nombre o número, o carga el anverso en el paso 2 para leer el texto de la carta. Confirma la ficha exacta comparando la imagen de referencia.</p><div class="grid"><div><label for="catalogLanguage">Idioma de la carta</label><select id="catalogLanguage"><option value="en">Inglés</option><option value="es">Español (España)</option><option value="es-mx">Español (Latinoamérica)</option></select></div><div><label for="catalogQuery">Nombre para buscar</label><input id="catalogQuery" placeholder="Ej. Charizard ex"></div><div><label for="catalogNumber">Número para buscar (opcional)</label><input id="catalogNumber" placeholder="Ej. 199/165"></div></div><button type="button" class="primary" id="searchCard">Buscar en catálogo</button><button type="button" id="ocrCard">Leer foto del anverso</button><p class="muted">La búsqueda utiliza Internet. El OCR descarga Tesseract.js y datos de idioma de terceros y procesa la foto en el navegador. No se envía la foto al catálogo.</p><p id="catalogStatus" role="status"></p><p id="ocrText" class="muted"></p><div id="catalogResults" class="catalog-grid"></div><div id="cardDetails"></div><label for="variant">Variante física (confirmación manual)</label><select id="variant"><option value="">Sin confirmar</option></select><h3>Datos finales de la carta</h3><div class="grid"><div><label for="name">Nombre</label><input id="name" placeholder="Ej. Charizard ex"></div><div><label for="set">Edición y número</label><input id="set" placeholder="Ej. 151 · 199/165"></div></div></section>
-<section><h2>2 · Medición del centrado</h2><p>Fotografía cada lado sobre fondo mate, sin funda ni reflejos, con las cuatro esquinas visibles y espacio alrededor. Las capturas de pantalla y fotos de catálogo solo sirven para probar o identificar, no para evaluar el estado físico real. La detección automática intenta localizar la carta y su marco. Revisa las líneas antes de confirmar. Si falla, marca las esquinas exteriores y los límites interiores manualmente. Utiliza fondo mate que contraste con la carta, preferentemente negro para bordes plateados. Evita capturas de pantalla, fundas y otras cartas. Si no hay marco identificable, omite la medición de ese lado.</p><div class="grid" id="sides"></div></section>
-<section><h2>3 · Inspección de condición</h2><p>Abre las ampliaciones de cada lado en el paso 2. Los indicadores automáticos son pistas visuales, no defectos confirmados ni subcalificaciones. Completa la evaluación manual antes de guardar si dispones de evidencia suficiente.</p><div class="grid" id="inspection"></div><label for="notes">Observaciones</label><textarea id="notes" rows="3" placeholder="Ubicación de defectos, rayas, dobleces, etc."></textarea><button class="primary" id="save">Guardar evaluación</button><p id="message" role="status"></p></section>
+<section><h2>2 · Admisión fotográfica y centrado</h2><p>Al cargar una imagen se buscan señales de varias cartas o etiqueta de cápsula. Confirma el tipo de foto antes de medir: una imagen por cara.</p><p>Fotografía cada lado sobre fondo mate, sin funda ni reflejos, con las cuatro esquinas visibles y espacio alrededor. Las capturas de pantalla y fotos de catálogo solo sirven para probar o identificar, no para evaluar el estado físico real. La detección automática intenta localizar la carta y su marco. Revisa las líneas antes de confirmar. Si falla, marca las esquinas exteriores y los límites interiores manualmente. Utiliza fondo mate que contraste con la carta, preferentemente negro para bordes plateados. Evita capturas de pantalla, fundas y otras cartas. Si no hay marco identificable, omite la medición de ese lado.</p><div class="grid" id="sides"></div></section>
+<section><h2>3 · Inspección de condición</h2><p>Abre las ampliaciones de cada lado en el paso 2. Los indicadores automáticos son pistas visuales, no defectos confirmados ni subcalificaciones. Completa la evaluación manual antes de guardar si dispones de evidencia suficiente.</p><p id="conditionStatus" class="muted"></p><div class="grid" id="inspection"></div><label for="notes">Observaciones</label><textarea id="notes" rows="3" placeholder="Ubicación de defectos, rayas, dobleces, etc."></textarea><button class="primary" id="save">Guardar evaluación</button><p id="message" role="status"></p></section>
 <section><h2>4 · Historial y resultados reales</h2><p class="muted">Los registros se guardan en este navegador, sin fotografías. Introduce el resultado oficial si envías la carta a PSA. Guarda una exportación antes de borrar datos del navegador.</p><button id="export">Exportar JSON</button><div id="history"></div></section>
-<footer class="muted">Las detecciones automáticas son propuestas geométricas, no calificaciones ni probabilidades PSA. El modelo Cornelius se descarga automáticamente desde Hugging Face y ONNX Runtime desde un CDN; las fotos se procesan localmente. <a href="https://huggingface.co/HanClinto/cornelius">Cornelius 2.12, HanClinto, AGPL-3.0</a> · <a href="https://github.com/drrogeliobv88/pregrade">Código del prototipo</a>.</footer></main>
-<script>
+<section id="slab-section" hidden><h2>5 · Registro de cartas encapsuladas</h2><p>Transcribe la etiqueta visible. Este registro no autentica una cápsula ni verifica la nota. No se utiliza para evaluar condición física.</p><div class="grid"><div><label for="slabName">Carta y edición</label><input id="slabName"></div><div><label for="slabCompany">Certificadora</label><select id="slabCompany"><option>PSA</option><option>CGC</option><option>BGS</option><option>Otra / desconocida</option></select></div><div><label for="slabGrade">Nota visible (opcional)</label><input id="slabGrade" maxlength="40"></div><div><label for="slabCert">Certificado visible (opcional)</label><input id="slabCert" maxlength="80"></div></div><button id="saveSlab">Guardar registro de cápsula</button><p id="slabMessage" role="status"></p><a href="https://www.psacard.com/cert/" target="_blank" rel="noopener">Consultar certificado en PSA (externo)</a></section>
+<section><h2>6 · Datos de validación</h2><p>Exporta las etiquetas confirmadas, las propuestas geométricas y los registros de cápsulas para investigación. No incluye las imágenes ni convierte una nota transcrita en resultado verificado.</p><button id="exportDataset">Exportar datos de validación</button><p id="datasetMessage" role="status"></p><div id="slabHistory"></div></section><footer class="muted">Las detecciones automáticas son propuestas geométricas, no calificaciones ni probabilidades PSA. El modelo Cornelius se descarga automáticamente desde Hugging Face y ONNX Runtime desde un CDN; las fotos se procesan localmente. <a href="https://huggingface.co/HanClinto/cornelius">Cornelius 2.12, HanClinto, AGPL-3.0</a> · <a href="https://github.com/drrogeliobv88/pregrade">Código del prototipo</a>.</footer></main>
+<script src="./photo-gate.js?v=060"></script><script>
 "use strict";
 const $=id=>document.getElementById(id);
 const W=600,H=838,KEY="pregrade.records.v1";
 const cornerNames=["esquina superior izquierda","esquina superior derecha","esquina inferior derecha","esquina inferior izquierda"];
 const borderNames=["límite interior izquierdo","límite interior derecho","límite interior superior","límite interior inferior"];
 const states={};
+const TYPES={unknown:"Sin clasificar",single_raw_card:"Una carta sin funda",single_sleeved_card:"Una carta en funda o protector",multiple_cards:"Varias cartas",slabbed_card:"Carta encapsulada",screenshot_or_reference:"Captura o imagen de referencia",invalid_photo:"Foto inválida / carta recortada"};
+function policy(s){return window.pregradePhotoGate?.policy(s.photoType)||{measure:false,condition:false,route:"review"}}
+function allowed(s){return Boolean(s.photoConfirmed&&policy(s).measure)}
+function conditionAllowed(){return ["front","back"].every(k=>states[k]?.photoConfirmed&&policy(states[k]).condition&&states[k].rect&&!states[k].busy&&sideReady(states[k]))}
+function syncCondition(){
+ const ok=conditionAllowed();
+ for(let i=0;i<3;i++){const e=$("defect"+i);if(e){e.disabled=!ok;if(!ok)e.value="No evaluado"}}
+ if($("conditionStatus"))$("conditionStatus").textContent=ok?"Ambas caras sin funda y contorno revisado: inspección manual disponible.":"Para registrar condición global, confirma ambas caras sin funda. Con funda solo se permite centrado.";
+ if($("slab-section"))$("slab-section").hidden=!Object.values(states).some(s=>s.original&&s.photoConfirmed&&s.photoType==="slabbed_card");
+}
+function applyPhotoType(s){
+ if(s.busy||!s.original||!TYPES[s.typeSelect.value]||s.typeSelect.value==="unknown")return;
+ resetReview(s);clearVision(s);s.referenceStatus.textContent="";
+ Object.assign(s,{photoType:s.typeSelect.value,photoConfirmed:true,rect:null,outer:[],inner:[],measurement:null,proposed:false,skipped:false,viewOuter:false,outerMethod:"manual",detectorInfo:null});
+ s.raw.checked=s.photoType==="single_raw_card";
+ s.hint=policy(s).measure?"Tipo confirmado. Preparando medición…":policy(s).route==="slab"?"Cápsula: usa el registro del paso 5, no el gradeo físico.":policy(s).route==="identity"?"Imagen de referencia: identificación por catálogo únicamente.":"Fotografía no apta para medir. Carga una sola carta completa.";
+ refresh(s);if(allowed(s))void autoMeasure(s);
+}
+function clearPhoto(s){
+ if(s.busy)return;
+ if(s.key==="front")window.pregradeCatalogReset?.();
+ resetReview(s);clearVision(s);s.referenceStatus.textContent="";
+ Object.assign(s,{original:null,photoType:"unknown",photoConfirmed:false,photoScan:null,filename:null,rect:null,outer:[],inner:[],measurement:null,proposed:false,skipped:false,viewOuter:false,outerMethod:"manual",detectorInfo:null,hint:""});
+ s.file.value="";s.typeSelect.value="unknown";s.raw.checked=false;
+ s.canvas.getContext("2d").clearRect(0,0,s.canvas.width,s.canvas.height);refresh(s);
+}
 function solve(a,b){
  const n=b.length,m=a.map((r,i)=>[...r,b[i]]);
  for(let i=0;i<n;i++){
@@ -202,10 +229,10 @@ function centeringWarnings(m,key){
  }
  return issues;
 }
-function sideReady(s){return Boolean(!s.busy&&s.rect&&(s.skipped||(s.measurement&&!s.proposed&&(!centeringWarnings(s.measurement,s.key).length||s.measurement.reviewAcknowledged===true))))}
+function sideReady(s){return Boolean(allowed(s)&&!s.busy&&s.rect&&(s.skipped||(s.measurement&&!s.proposed&&(!centeringWarnings(s.measurement,s.key).length||s.measurement.reviewAcknowledged===true))))}
 function resetReview(s){if(s.review)s.review.checked=false;}
 function acceptMeasurement(s){
- if(s.busy||!s.measurement||!s.proposed||s.viewOuter)return false;
+ if(!allowed(s)||s.busy||!s.measurement||!s.proposed||s.viewOuter)return false;
  const issues=centeringWarnings(s.measurement,s.key);
  if(issues.length&&!s.review?.checked)return false;
  s.measurement.reviewWarnings=issues;
@@ -213,7 +240,7 @@ function acceptMeasurement(s){
  s.proposed=false;s.skipped=false;s.hint=issues.length?"Medición confirmada con advertencia; no equivale a una calificación PSA.":"Medición confirmada por el usuario.";return true;
 }
 function skipMeasurement(s){
- if(s.busy||!s.rect)return false;
+ if(!allowed(s)||s.busy||!s.rect)return false;
  resetReview(s);s.measurement=null;s.inner=[];s.proposed=false;s.skipped=true;s.viewOuter=false;
  s.hint="Contorno aceptado. Centrado no evaluado; no se asignará una nota.";return true;
 }
@@ -228,7 +255,7 @@ function updateVision(s){
  }catch(e){s.visionStatus.textContent="No se pudo preparar la inspección: "+e.message}
 }
 async function compareReference(s){
- if(s.busy||!s.rect||s.key!=="front")return;
+ if(!allowed(s)||s.busy||!s.rect||s.key!=="front")return;
  const selected=window.pregradeCatalogSelection?.(),url=window.pregradeReferenceURL?.();
  if(!selected||!url){s.referenceStatus.textContent="Primero selecciona la ficha exacta de la carta en el paso 1.";return}
  if(!window.pregradeVision){s.referenceStatus.textContent="Módulo de referencia no disponible.";return}
@@ -243,7 +270,7 @@ async function compareReference(s){
  finally{if(token===s.job){s.busy=false;refresh(s)}}
 }
 async function autoMeasure(s,classicOnly=false){
- if(!s.original||s.busy)return;
+ if(!allowed(s)||!s.original||s.busy)return;
  resetReview(s);clearVision(s);s.referenceStatus.textContent="";
  const token=++s.job,source=s.original;
  Object.assign(s,{rect:null,outer:[],inner:[],measurement:null,proposed:false,skipped:false,viewOuter:false,outerMethod:"manual",detectorInfo:null,busy:true,hint:"Analizando fotografía…"});
@@ -251,7 +278,8 @@ async function autoMeasure(s,classicOnly=false){
  let classic=null,classicError=null,neural=null,neuralError=null;
  try{
   try{classic=detectOuter(source,s.raw.checked)}catch(e){classicError=e}
-  if(/Varias cartas|horizontal/.test(classicError?.message||""))throw classicError;
+  if(/Varias cartas/.test(classicError?.message||"")){s.photoConfirmed=false;s.photoType="unknown";s.typeSelect.value="multiple_cards";s.photoScan={...(s.photoScan||{}),suggestion:"multiple_cards",classicSignal:true};throw Error("Posibles varias cartas: confirma la categoría o carga otra foto")}
+  if(/horizontal/.test(classicError?.message||""))throw classicError;
   if(!classicOnly&&window.pregradeNeuralDetect){
    s.hint="Analizando con IA Cornelius. La primera vez se carga el modelo automáticamente…";refresh(s);
    try{neural=await window.pregradeNeuralDetect(source)}catch(e){neuralError=e}
@@ -279,34 +307,44 @@ function draw(s){
  if(s.viewOuter&&s.outer.length===4){c.beginPath();s.outer.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.closePath();c.stroke()}
 }
 function refresh(s){
+ const permitted=allowed(s);
+ s.typeSelect.disabled=s.busy||!s.original;s.typeApply.disabled=s.busy||!s.original||s.typeSelect.value==="unknown";s.clearPhoto.disabled=s.busy||!s.original;
+ s.typeApply.textContent=s.photoConfirmed&&s.typeSelect.value===s.photoType?"Tipo confirmado · volver a analizar":"Confirmar tipo de fotografía";
+ const suggested=s.photoScan?.suggestion;
+ s.typeStatus.textContent=!s.original?"Selecciona una foto.":s.photoConfirmed?"Confirmado por ti: "+TYPES[s.photoType]+(s.photoType==="single_sleeved_card"?" · Solo centrado; no condición física.":""):suggested&&suggested!=="unknown"?"Señal experimental: posible "+TYPES[suggested]+". Confirma o corrige.":"No hay una clasificación automática fiable. Elige el tipo.";
  s.status.textContent=s.hint||(!s.original?"Selecciona una fotografía.":!s.rect?"Marca "+cornerNames[s.outer.length]+".":s.inner.length<4?"Marca "+borderNames[s.inner.length]+".":"Medición lista.");
  const issues=centeringWarnings(s.measurement,s.key);
  s.engine.textContent=s.detectorInfo?(s.detectorInfo.model+(s.detectorInfo.fallback?" · Respaldo: "+s.detectorInfo.fallback:"")):"";
  s.warning.hidden=!issues.length;
  s.warning.textContent=issues.length?"Revisión necesaria: "+issues.join(". ")+". Puede ser un descentramiento real o un error del detector. Comprueba las líneas del marco; corrige los márgenes o acepta sin medir si no son claros. Este umbral es de control interno, no una nota PSA.":"";
  s.reviewLabel.hidden=!issues.length||!s.proposed;
- s.confirm.disabled=s.busy||s.viewOuter||!s.measurement||!s.proposed||(issues.length>0&&!s.review.checked);s.confirm.textContent=s.measurement&&!s.proposed?"Medición confirmada":"Confirmar medición";s.skip.disabled=s.busy||!s.rect||s.skipped;s.skip.textContent=s.skipped?"Centrado omitido":"Aceptar sin medir centrado";s.auto.disabled=s.busy||!s.original;s.classic.disabled=s.busy||!s.original;s.manual.disabled=s.busy||!s.rect;s.preview.disabled=s.busy||!s.rect;s.reset.disabled=s.busy;s.raw.disabled=s.busy;s.file.disabled=s.busy;s.preview.textContent=s.viewOuter?"Revisar márgenes":"Ver contorno";
- s.reference.disabled=s.busy||!s.rect||s.key!=="front";s.cropsDetails.hidden=!s.rect;
- if(s.rect&&!s.busy)updateVision(s);
+ s.confirm.disabled=!permitted||s.busy||s.viewOuter||!s.measurement||!s.proposed||(issues.length>0&&!s.review.checked);s.confirm.textContent=s.measurement&&!s.proposed?"Medición confirmada":"Confirmar medición";s.skip.disabled=!permitted||s.busy||!s.rect||s.skipped;s.skip.textContent=s.skipped?"Centrado omitido":"Aceptar sin medir centrado";s.auto.disabled=!permitted||s.busy||!s.original;s.classic.disabled=!permitted||s.busy||!s.original;s.manual.disabled=!permitted||s.busy||!s.rect;s.preview.disabled=!permitted||s.busy||!s.rect;s.reset.disabled=!permitted||s.busy;s.raw.disabled=true;s.file.disabled=s.busy;s.preview.textContent=s.viewOuter?"Revisar márgenes":"Ver contorno";
+ s.reference.disabled=!permitted||s.busy||!s.rect||s.key!=="front";s.cropsDetails.hidden=!permitted||!policy(s).condition||!s.rect;
+ if(permitted&&s.rect&&!s.busy&&policy(s).condition)updateVision(s);
  s.result.textContent=s.skipped?"Centrado no evaluado":s.measurement?(s.proposed?"Pendiente de confirmar · ":"Confirmada · ")+"Izq./der. "+s.measurement.horizontal.join(" / ")+" · Sup./inf. "+s.measurement.vertical.join(" / "):"";
- draw(s);
+ draw(s);syncCondition();
 }
 function buildSide(key,label){
- const root=document.createElement("div");root.innerHTML='<h3>'+label+'</h3><label>Seleccionar foto <input type="file" accept="image/*"></label><p class="status" aria-live="polite"></p><canvas width="600" height="838" aria-label="Imagen para marcar puntos"></canvas><label><input type="checkbox" data-act="raw" style="width:auto"> Carta sin funda ni cápsula (habilita detector de contraste local)</label><p class="engine muted" aria-live="polite"></p><button type="button" data-act="auto">Detectar con IA</button><button type="button" data-act="classic">Usar detector clásico</button><button type="button" data-act="preview">Ver contorno</button><p class="review-warning" hidden></p><label class="review-check" hidden><input type="checkbox" data-act="review"> Revisé visualmente los cuatro márgenes y confirmo que coinciden con la carta.</label><button type="button" data-act="confirm" class="primary">Confirmar medición</button><button type="button" data-act="manual">Corregir márgenes</button><button type="button" data-act="skip">Aceptar sin medir centrado</button><button type="button" data-act="reset">Marcar todo manualmente</button><p class="results"></p><div class="analysis-panel" data-act="reference-panel"><button type="button" data-act="reference">Comparar centrado con referencia</button><p class="reference-status" aria-live="polite"></p></div><details class="analysis-panel" data-act="crops-details" hidden><summary>Ampliar esquinas, bordes y superficie</summary><p class="vision-status"></p><div class="inspection-crops"></div></details>';
+ const root=document.createElement("div");root.innerHTML='<h3>'+label+'</h3><label>Seleccionar foto <input type="file" accept="image/*"></label><p class="status" aria-live="polite"></p><canvas width="600" height="838" aria-label="Imagen para marcar puntos"></canvas><div class="analysis-panel"><label>Tipo de fotografía <select data-act="type"></select></label><p class="type-status" aria-live="polite"></p><button type="button" data-act="type-apply" class="primary">Confirmar tipo de fotografía</button><button type="button" data-act="clear-photo">Quitar foto</button><input type="checkbox" data-act="raw" hidden></div><p class="engine muted" aria-live="polite"></p><button type="button" data-act="auto">Detectar con IA</button><button type="button" data-act="classic">Usar detector clásico</button><button type="button" data-act="preview">Ver contorno</button><p class="review-warning" hidden></p><label class="review-check" hidden><input type="checkbox" data-act="review"> Revisé visualmente los cuatro márgenes y confirmo que coinciden con la carta.</label><button type="button" data-act="confirm" class="primary">Confirmar medición</button><button type="button" data-act="manual">Corregir márgenes</button><button type="button" data-act="skip">Aceptar sin medir centrado</button><button type="button" data-act="reset">Marcar todo manualmente</button><p class="results"></p><div class="analysis-panel" data-act="reference-panel"><button type="button" data-act="reference">Comparar centrado con referencia</button><p class="reference-status" aria-live="polite"></p></div><details class="analysis-panel" data-act="crops-details" hidden><summary>Ampliar esquinas, bordes y superficie</summary><p class="vision-status"></p><div class="inspection-crops"></div></details>';
  $("sides").append(root);
- const s=states[key]={key,job:0,busy:false,quality:null,edgeSignals:null,referenceInfo:null,inspectedRect:null,crops:root.querySelector(".inspection-crops"),cropsDetails:root.querySelector("[data-act=crops-details]"),visionStatus:root.querySelector(".vision-status"),referenceStatus:root.querySelector(".reference-status"),reference:root.querySelector("[data-act=reference]"),detectorInfo:null,file:root.querySelector("input[type=file]"),engine:root.querySelector(".engine"),classic:root.querySelector("[data-act=classic]"),reset:root.querySelector("[data-act=reset]"),warning:root.querySelector(".review-warning"),reviewLabel:root.querySelector(".review-check"),review:root.querySelector("[data-act=review]"),canvas:root.querySelector("canvas"),status:root.querySelector(".status"),result:root.querySelector(".results"),original:null,rect:null,outer:[],inner:[],measurement:null,proposed:false,skipped:false,viewOuter:false,hint:"",outerMethod:"manual",skip:root.querySelector("[data-act=skip]"),raw:root.querySelector("[data-act=raw]"),auto:root.querySelector("[data-act=auto]"),confirm:root.querySelector("[data-act=confirm]"),preview:root.querySelector("[data-act=preview]"),manual:root.querySelector("[data-act=manual]")};
+ const s=states[key]={key,job:0,busy:false,photoType:"unknown",photoConfirmed:false,photoScan:null,filename:null,typeSelect:root.querySelector("[data-act=type]"),typeApply:root.querySelector("[data-act=type-apply]"),typeStatus:root.querySelector(".type-status"),clearPhoto:root.querySelector("[data-act=clear-photo]"),quality:null,edgeSignals:null,referenceInfo:null,inspectedRect:null,crops:root.querySelector(".inspection-crops"),cropsDetails:root.querySelector("[data-act=crops-details]"),visionStatus:root.querySelector(".vision-status"),referenceStatus:root.querySelector(".reference-status"),reference:root.querySelector("[data-act=reference]"),detectorInfo:null,file:root.querySelector("input[type=file]"),engine:root.querySelector(".engine"),classic:root.querySelector("[data-act=classic]"),reset:root.querySelector("[data-act=reset]"),warning:root.querySelector(".review-warning"),reviewLabel:root.querySelector(".review-check"),review:root.querySelector("[data-act=review]"),canvas:root.querySelector("canvas"),status:root.querySelector(".status"),result:root.querySelector(".results"),original:null,rect:null,outer:[],inner:[],measurement:null,proposed:false,skipped:false,viewOuter:false,hint:"",outerMethod:"manual",skip:root.querySelector("[data-act=skip]"),raw:root.querySelector("[data-act=raw]"),auto:root.querySelector("[data-act=auto]"),confirm:root.querySelector("[data-act=confirm]"),preview:root.querySelector("[data-act=preview]"),manual:root.querySelector("[data-act=manual]")};
+ for(const [value,label] of Object.entries(TYPES))s.typeSelect.append(new Option(label,value));
+ s.typeSelect.onchange=()=>{if(s.typeSelect.value!==s.photoType){resetReview(s);clearVision(s);s.referenceStatus.textContent="";Object.assign(s,{photoConfirmed:false,rect:null,outer:[],inner:[],measurement:null,proposed:false,skipped:false,viewOuter:false,detectorInfo:null,hint:"Confirma el nuevo tipo antes de medir."})}refresh(s)};
+ s.typeApply.onclick=()=>applyPhotoType(s);s.clearPhoto.onclick=()=>clearPhoto(s);
  root.querySelector("[data-act=reference-panel]").hidden=key!=="front";s.reference.onclick=()=>compareReference(s);
  s.file.addEventListener("change",async e=>{
   let file=e.target.files[0];if(!file||s.busy)return;
   if(key==="front")window.pregradeCatalogReset?.();
-  s.raw.checked=false;resetReview(s);clearVision(s);s.referenceStatus.textContent="";Object.assign(s,{busy:true,original:null,rect:null,outer:[],inner:[],measurement:null,proposed:false,skipped:false,detectorInfo:null,viewOuter:false,hint:"Cargando fotografía…"});refresh(s);s.canvas.getContext("2d").clearRect(0,0,s.canvas.width,s.canvas.height);
+  s.raw.checked=false;resetReview(s);clearVision(s);s.referenceStatus.textContent="";s.typeSelect.value="unknown";Object.assign(s,{busy:true,original:null,photoType:"unknown",photoConfirmed:false,photoScan:null,filename:file.name,rect:null,outer:[],inner:[],measurement:null,proposed:false,skipped:false,detectorInfo:null,viewOuter:false,hint:"Cargando fotografía…"});refresh(s);s.canvas.getContext("2d").clearRect(0,0,s.canvas.width,s.canvas.height);
   const url=URL.createObjectURL(file);try{const img=new Image();img.src=url;await img.decode();
    const base=document.createElement("canvas"),scale=Math.min(1,1800/Math.max(img.width,img.height));base.width=Math.max(1,Math.round(img.width*scale));base.height=Math.max(1,Math.round(img.height*scale));base.getContext("2d").drawImage(img,0,0,base.width,base.height);
-   Object.assign(s,{original:base,busy:false,rect:null,outer:[],inner:[],measurement:null});await autoMeasure(s);
+   Object.assign(s,{original:base,busy:false,rect:null,outer:[],inner:[],measurement:null});
+   try{s.photoScan=window.pregradePhotoGate?.scan(base)||null}catch{s.photoScan=null}
+   s.typeSelect.value=s.photoScan?.suggestion||"unknown";s.hint="Confirma el tipo de fotografía para continuar.";refresh(s);
   }catch(err){s.busy=false;s.hint="No se pudo leer la imagen. Prueba JPG o PNG.";refresh(s)}finally{URL.revokeObjectURL(url)}
  });
  s.canvas.addEventListener("click",e=>{
-  if(s.busy||!s.original||s.measurement||s.viewOuter||s.skipped)return;
+  if(!allowed(s)||s.busy||!s.original||s.measurement||s.viewOuter||s.skipped)return;
   s.hint="";
   const r=s.canvas.getBoundingClientRect(),scale=Math.min(r.width/s.canvas.width,r.height/s.canvas.height);
   const x=(e.clientX-r.left-(r.width-s.canvas.width*scale)/2)/scale,y=(e.clientY-r.top-(r.height-s.canvas.height*scale)/2)/scale;
@@ -323,13 +361,14 @@ function buildSide(key,label){
  s.confirm.onclick=()=>{if(acceptMeasurement(s))refresh(s)};
  s.skip.onclick=()=>{if(skipMeasurement(s))refresh(s)};
  s.manual.onclick=()=>{resetReview(s);s.referenceInfo=null;s.referenceStatus.textContent="";Object.assign(s,{inner:[],measurement:null,proposed:false,skipped:false,viewOuter:false,hint:""});refresh(s)};
- s.reset.onclick=()=>{if(s.busy)return;resetReview(s);clearVision(s);s.referenceStatus.textContent="";Object.assign(s,{rect:null,outer:[],inner:[],measurement:null,proposed:false,skipped:false,viewOuter:false,outerMethod:"manual",detectorInfo:null,hint:""});refresh(s)};
+ s.reset.onclick=()=>{if(s.busy||!allowed(s))return;resetReview(s);clearVision(s);s.referenceStatus.textContent="";Object.assign(s,{rect:null,outer:[],inner:[],measurement:null,proposed:false,skipped:false,viewOuter:false,outerMethod:"manual",detectorInfo:null,hint:""});refresh(s)};
  refresh(s);
 }
 buildSide("front","Anverso");buildSide("back","Reverso");
 window.pregradeFrontImage=()=>states.front.busy?null:states.front.rect;
 const defectFields=["Esquinas","Bordes","Superficie"];
 defectFields.forEach((name,i)=>{let div=document.createElement("div");div.innerHTML='<label for="defect'+i+'">'+name+'</label><select id="defect'+i+'"><option>No evaluado</option><option>Sin defectos visibles</option><option>Desgaste leve</option><option>Daño moderado</option><option>Daño importante</option></select>';$("inspection").append(div)});
+syncCondition();
 function load(){try{const a=JSON.parse(localStorage.getItem(KEY)||"[]");return Array.isArray(a)?a:[]}catch{return []}}
 function persist(a){try{localStorage.setItem(KEY,JSON.stringify(a));return true}catch{$("message").textContent="No se pudo guardar localmente. Revisa permisos o espacio disponible.";return false}}
 function node(tag,text){const n=document.createElement(tag);n.textContent=text;return n}
@@ -363,10 +402,16 @@ function show(){
   let del=node("button","Eliminar");del.onclick=()=>{if(confirm("¿Eliminar esta evaluación?")&&persist(load().filter(x=>x.id!==item.id)))show()};d.append(del);root.append(d);
  });
 }
-$("save").onclick=()=>{if(states.front.busy||states.back.busy){$("message").textContent="Espera a que termine el análisis de las fotografías.";return}const name=$("name").value.trim(),set=$("set").value.trim();if(!name){$("message").textContent="Escribe el nombre de la carta.";return}if(states.front.proposed||states.back.proposed){$("message").textContent="Confirma o corrige las propuestas automáticas antes de guardar.";return}if(!sideReady(states.front)&&!sideReady(states.back)){$("message").textContent="Confirma una medición o acepta el contorno sin medir centrado en al menos un lado.";return}
- const item={id:globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random(),createdAt:new Date().toISOString(),appVersion:"0.5.0",name,set,catalog:window.pregradeCatalogSelection?.()||null,front:states.front.measurement,back:states.back.measurement,detectors:{front:states.front.detectorInfo,back:states.back.detectorInfo},visualInspection:Object.fromEntries(Object.entries(states).map(([k,v])=>[k,{quality:v.quality,edgeSignals:v.edgeSignals}])),centeringStatus:{front:sideReady(states.front)?(states.front.skipped?"skipped":"confirmed"):"not-evaluated",back:sideReady(states.back)?(states.back.skipped?"skipped":"confirmed"):"not-evaluated"},defects:Object.fromEntries(defectFields.map((x,i)=>[x,$("defect"+i).value])),notes:$("notes").value,psa:"",cert:""};
+$("save").onclick=()=>{if(states.front.busy||states.back.busy){$("message").textContent="Espera a que termine el análisis de las fotografías.";return}const name=$("name").value.trim(),set=$("set").value.trim();if(!name){$("message").textContent="Escribe el nombre de la carta.";return}if(Object.values(states).some(s=>s.original&&!allowed(s))){$("message").textContent="Quita las fotos no aptas o confirma el tipo antes de guardar un pregradeo.";return}if(states.front.proposed||states.back.proposed){$("message").textContent="Confirma o corrige las propuestas automáticas antes de guardar.";return}if(!sideReady(states.front)&&!sideReady(states.back)){$("message").textContent="Confirma una medición o acepta el contorno sin medir centrado en al menos un lado.";return}
+ const item={id:globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random(),createdAt:new Date().toISOString(),appVersion:"0.6.0",photoTypes:Object.fromEntries(Object.entries(states).map(([k,v])=>[k,v.photoConfirmed?v.photoType:null])),name,set,catalog:window.pregradeCatalogSelection?.()||null,front:states.front.measurement,back:states.back.measurement,detectors:{front:states.front.detectorInfo,back:states.back.detectorInfo},visualInspection:Object.fromEntries(Object.entries(states).map(([k,v])=>[k,{quality:v.quality,edgeSignals:v.edgeSignals}])),centeringStatus:{front:sideReady(states.front)?(states.front.skipped?"skipped":"confirmed"):"not-evaluated",back:sideReady(states.back)?(states.back.skipped?"skipped":"confirmed"):"not-evaluated"},defects:Object.fromEntries(defectFields.map((x,i)=>[x,conditionAllowed()?$("defect"+i).value:"No evaluado"])),notes:$("notes").value,psa:"",cert:""};
  if(persist([...load(),item])){$("message").textContent="Evaluación guardada en este dispositivo.";show()}
 };
-$("export").onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify({schemaVersion:1,appVersion:"0.5.0",records:load()},null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="pregrade-evaluaciones.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
-show();
+$("export").onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify({schemaVersion:1,appVersion:"0.6.0",records:load()},null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="pregrade-evaluaciones.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+const SLAB_KEY="pregrade.slabs.v1";
+function slabLoad(){try{const a=JSON.parse(localStorage.getItem(SLAB_KEY)||"[]");return Array.isArray(a)?a:[]}catch{return []}}
+function slabSave(a){try{localStorage.setItem(SLAB_KEY,JSON.stringify(a));return true}catch{$("slabMessage").textContent="No se pudo guardar el registro.";return false}}
+function showSlabs(){const root=$("slabHistory");root.replaceChildren();for(const item of slabLoad().reverse()){const d=node("div","");d.className="record";d.append(node("strong",item.name),node("p",item.company+" · "+(item.grade||"Nota no indicada")+" · "+(item.cert||"Sin número")+" · etiqueta transcrita, no verificada"));const del=node("button","Eliminar registro");del.onclick=()=>{if(confirm("¿Eliminar registro de cápsula?")&&slabSave(slabLoad().filter(r=>r.id!==item.id)))showSlabs()};d.append(del);root.append(d)}}
+$("saveSlab").onclick=()=>{if(!Object.values(states).some(s=>s.original&&s.photoConfirmed&&s.photoType==="slabbed_card"))return;const name=$("slabName").value.trim()||$("name").value.trim();if(!name){$("slabMessage").textContent="Escribe la carta y edición.";return}const item={id:globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random(),name,company:$("slabCompany").value,grade:$("slabGrade").value.trim(),cert:$("slabCert").value.trim(),verified:false,createdAt:new Date().toISOString()};if(slabSave([...slabLoad(),item])){$("slabMessage").textContent="Registro de cápsula guardado, no verificado.";showSlabs()}};
+$("exportDataset").onclick=()=>{const data={version:"0.6.0",createdAt:new Date().toISOString(),imagesIncluded:false,photoLabels:Object.values(states).filter(s=>s.original).map(s=>({filename:s.filename,side:s.key,width:s.original.width,height:s.original.height,type:s.photoConfirmed?s.photoType:null,classificationConfirmed:s.photoConfirmed,screening:s.photoScan,outer:s.outer.length===4?s.outer.map(p=>({x:p.x/s.original.width,y:p.y/s.original.height})):null,outerSource:s.outerMethod,measurement:s.measurement,measurementConfirmed:sideReady(s)&&!s.skipped})),evaluations:load(),slabs:slabLoad()};const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download="pregrade-validacion.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);$("datasetMessage").textContent="Exportación generada sin imágenes. Conserva las fotos originales por separado."};
+show();showSlabs();
 </script><script src="./catalog.js?v=050"></script><script src="./neural.js?v=040"></script><script src="./vision.js?v=050"></script></body></html>
