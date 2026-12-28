@@ -53,6 +53,7 @@ function robustLine(points){
  return {m,b};
 }
 function detectOuterPixels(d,w,h){
+ if(w<50||h<50)throw Error("Imagen demasiado pequeña");
  const border=[];for(let i=0;i<20;i++){let x=Math.round((w-1)*i/19),y=Math.round((h-1)*i/19);border.push((x+w*2)*4,(x+w*(h-3))*4,(2+w*y)*4,(w-3+w*y)*4)}
  const bg=[0,1,2].map(c=>median(border.map(i=>d[i+c])));
  const noise=median(border.map(i=>Math.hypot(d[i]-bg[0],d[i+1]-bg[1],d[i+2]-bg[2])));
@@ -73,7 +74,7 @@ function detectOuterPixels(d,w,h){
  const p=[intersect(l,t),intersect(r,t),intersect(r,b),intersect(l,b)];
  const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
  const ww=(dist(p[0],p[1])+dist(p[2],p[3]))/2,hh=(dist(p[0],p[3])+dist(p[1],p[2]))/2;
- if(p.some(q=>q.x<5||q.y<5||q.x>w-6||q.y>h-6)||ww<w*.25||hh<h*.28||ww/hh<.53||ww/hh>.91)throw Error("No se encontró una carta vertical completa");
+ if(p.some(q=>!Number.isFinite(q.x+q.y)||q.x<5||q.y<5||q.x>w-6||q.y>h-6)||ww<w*.25||hh<h*.28||ww/hh<.53||ww/hh>.91)throw Error("No se encontró una carta vertical completa");
  if(lists.some(a=>a.length<16))throw Error("Contorno incompleto");
  return p;
 }
@@ -91,9 +92,10 @@ function detectInnerPixels(d,w,h){
   }
   const med=Array.from({length:hi-lo+1},(_,i)=>median(profiles.map(p=>p[i])));
   let best=med.reduce((a,v,i)=>v>med[a]?i:a,0),score=med[best],base=median(med);
+  let left=best,right=best;while(left>0&&med[left-1]>=score*.96)left--;while(right<med.length-1&&med[right+1]>=score*.96)right++;best=Math.round((left+right)/2);
   const support=profiles.filter(p=>Math.max(...p.slice(Math.max(0,best-2),best+3))>=Math.max(18,score*.55)).length/samples;
   const competitor=Math.max(0,...med.filter((_,i)=>Math.abs(i-best)>5));
-  if(score<24||score<base*2+8||support<.72||competitor>score*.88||best===0||best===med.length-1)throw Error("Marco interior no inequívoco");
+  if(score<24||score<base*2+8||support<.72||competitor>score*.88||left===0||right===med.length-1||right-left>8)throw Error("Marco interior no inequívoco");
   return reverse?n-1-(best+lo):best+lo;
  }
  return [{x:edge(false,false),y:h/2},{x:edge(false,true),y:h/2},{x:w/2,y:edge(true,false)},{x:w/2,y:edge(true,true)}];
